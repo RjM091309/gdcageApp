@@ -51,6 +51,7 @@ LinearGradient get scaffoldGradient => const LinearGradient(
 ThemeData get appTheme {
   return ThemeData(
     useMaterial3: true,
+    visualDensity: VisualDensity.standard,
     brightness: Brightness.dark,
     scaffoldBackgroundColor: surfaceColor,
     colorScheme: ColorScheme.dark(

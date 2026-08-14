@@ -256,8 +256,8 @@ class _LayoutScreenState extends State<LayoutScreen>
           child: Material(
             color: Colors.transparent,
             child: Container(
-              width: 320,
-              margin: const EdgeInsets.only(right: 24),
+              width: (size.width - 24).clamp(220.0, 320.0),
+              margin: const EdgeInsets.only(right: 12),
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
               decoration: BoxDecoration(
                 color: surfaceDarkMid,

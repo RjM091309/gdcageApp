@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
@@ -73,6 +74,18 @@ class _AppCageAppState extends State<AppCageApp> {
         title: 'Golden Dragon',
         debugShowCheckedModeBanner: false,
         theme: appTheme,
+        scrollBehavior: const _AppScrollBehavior(),
+        builder: (context, child) {
+          return MediaQuery(
+            data: MediaQuery.of(context).copyWith(
+              textScaler: MediaQuery.textScalerOf(context).clamp(
+                minScaleFactor: 1.0,
+                maxScaleFactor: 1.3,
+              ),
+            ),
+            child: child ?? const SizedBox.shrink(),
+          );
+        },
         locale: _locale,
         localizationsDelegates: const [
           AppLocalizations.delegate,
@@ -91,6 +104,18 @@ class _AppCageAppState extends State<AppCageApp> {
       ),
     );
   }
+}
+
+class _AppScrollBehavior extends MaterialScrollBehavior {
+  const _AppScrollBehavior();
+
+  @override
+  Set<PointerDeviceKind> get dragDevices => {
+        PointerDeviceKind.touch,
+        PointerDeviceKind.mouse,
+        PointerDeviceKind.trackpad,
+        PointerDeviceKind.stylus,
+      };
 }
 
 /// Shows LoginScreen until user has a stored token, then LayoutScreen.
