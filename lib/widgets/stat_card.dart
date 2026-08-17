@@ -6,16 +6,12 @@ enum StatCardColor { primary, purple, emerald, rose, amber, teal, brown }
 class StatCard extends StatelessWidget {
   final String label;
   final String value;
-
-  /// If set, this widget is shown instead of [value] text (e.g. for animated counter).
   final Widget? valueWidget;
   final String? subValue;
   final IconData icon;
   final StatCardColor color;
   final String? trendValue;
   final bool? trendIsUp;
-
-  /// When true, enlarges icon/text and centers content in the card instead of anchoring top-left. Use for cards much taller than their content (e.g. a 3-column grid with a tall aspect ratio).
   final bool centered;
 
   const StatCard({
@@ -54,20 +50,15 @@ class StatCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        final isCompact =
-            constraints.maxHeight < 90 || constraints.maxWidth < 140;
-        // Tablet/mid size: mas malaki padding para hindi mukhang lubog ang text
-        final isTabletSize =
-            constraints.maxWidth >= 160 && constraints.maxWidth <= 320;
-        final padding = isCompact ? 8.0 : (isTabletSize ? 14.0 : 14.0);
-        final spacing = isCompact ? 4.0 : 8.0;
-        final valueFontSize = isCompact ? 12.0 : (centered ? 24.0 : 18.0);
-        final labelFontSize = isCompact ? 8.0 : (centered ? 18.0 : 9.0);
-        final iconBoxSize = isCompact ? 3.0 : (centered ? 10.0 : 6.0);
-        final iconSize = isCompact ? 12.0 : (centered ? 24.0 : 16.0);
+        final wide = constraints.maxWidth >= 180;
+        final padding = wide ? 14.0 : 10.0;
+        final iconBox = wide ? 40.0 : 32.0;
+        final iconSize = wide ? 20.0 : 16.0;
+        final labelFont = wide ? 11.0 : 10.0;
+        final valueFont = wide ? 16.0 : 13.0;
+
         return Container(
-          padding: EdgeInsets.all(padding),
-          alignment: centered ? Alignment.center : null,
+          padding: EdgeInsets.symmetric(horizontal: padding, vertical: padding),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(16),
             border: Border.all(color: _colorValue.withValues(alpha: 0.3)),
@@ -81,97 +72,62 @@ class StatCard extends StatelessWidget {
             ),
           ),
           child: Column(
-            crossAxisAlignment:
-                centered ? CrossAxisAlignment.center : CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
             mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              Row(
-                mainAxisSize: centered ? MainAxisSize.min : MainAxisSize.max,
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Container(
-                    padding: EdgeInsets.all(iconBoxSize),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.1),
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: Icon(icon, size: iconSize, color: _colorValue),
-                  ),
-                  if (trendValue != null)
-                    Flexible(
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 6, vertical: 3),
-                        decoration: BoxDecoration(
-                          color: (trendIsUp ?? true)
-                              ? emeraldAccent.withValues(alpha: 0.2)
-                              : roseAccent.withValues(alpha: 0.2),
-                          borderRadius: BorderRadius.circular(20),
-                        ),
-                        child: Text(
-                          '${(trendIsUp ?? true) ? '+' : '-'}$trendValue',
-                          style: TextStyle(
-                            fontSize: 9,
-                            fontWeight: FontWeight.bold,
-                            color: (trendIsUp ?? true)
-                                ? emeraldAccent
-                                : roseAccent,
-                          ),
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                    ),
-                ],
+              Container(
+                width: iconBox,
+                height: iconBox,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Icon(icon, size: iconSize, color: _colorValue),
               ),
-              SizedBox(height: centered ? spacing * 1.5 : spacing),
-              Padding(
-                padding: centered
-                    ? EdgeInsets.zero
-                    : const EdgeInsets.only(right: 4),
+              SizedBox(height: wide ? 10 : 8),
+              SizedBox(
+                height: labelFont * 2.3,
+                width: double.infinity,
                 child: Text(
                   label.toUpperCase(),
-                  textAlign: centered ? TextAlign.center : TextAlign.start,
-                  style: TextStyle(
-                    fontSize: labelFontSize,
-                    fontWeight: FontWeight.bold,
-                    letterSpacing: 1.2,
-                    color: centered ? Colors.white : Colors.grey[400],
-                  ),
+                  textAlign: TextAlign.center,
+                  maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  maxLines: centered ? 2 : 1,
+                  style: TextStyle(
+                    fontSize: labelFont,
+                    fontWeight: FontWeight.w700,
+                    height: 1.15,
+                    letterSpacing: 0.3,
+                    color: Colors.white.withValues(alpha: 0.85),
+                  ),
                 ),
               ),
-              const SizedBox(height: 4),
-              Flexible(
+              SizedBox(height: wide ? 8 : 6),
+              SizedBox(
+                height: valueFont * 1.25,
+                width: double.infinity,
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
-                  alignment: centered ? Alignment.center : Alignment.centerLeft,
-                  child: Padding(
-                    padding: centered
-                        ? EdgeInsets.zero
-                        : const EdgeInsets.only(right: 8),
-                    child: DefaultTextStyle(
-                      style: TextStyle(
-                        fontSize: valueFontSize,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.white,
-                      ),
-                      child: valueWidget ??
-                          Text(
-                            value,
-                            maxLines: 1,
-                          ),
+                  alignment: Alignment.center,
+                  child: DefaultTextStyle(
+                    style: TextStyle(
+                      fontSize: valueFont,
+                      fontWeight: FontWeight.w800,
+                      height: 1.1,
+                      color: Colors.white,
                     ),
+                    child: valueWidget ??
+                        Text(value, maxLines: 1, textAlign: TextAlign.center),
                   ),
                 ),
               ),
               if (subValue != null)
                 Padding(
-                  padding: const EdgeInsets.only(top: 2),
+                  padding: const EdgeInsets.only(top: 4),
                   child: Text(
                     subValue!,
-                    textAlign: centered ? TextAlign.center : TextAlign.start,
+                    textAlign: TextAlign.center,
                     style: TextStyle(fontSize: 9, color: Colors.grey[500]),
                     overflow: TextOverflow.ellipsis,
                     maxLines: 1,

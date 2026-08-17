@@ -98,34 +98,52 @@ class _MonthlyViewState extends State<MonthlyView> {
     );
   }
 
+  Widget _headerCell(String text, TextStyle style, {int flex = 1}) {
+    return Expanded(
+      flex: flex,
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        alignment: Alignment.centerRight,
+        child: Text(
+          text,
+          maxLines: 1,
+          softWrap: false,
+          textAlign: TextAlign.end,
+          style: style,
+        ),
+      ),
+    );
+  }
+
   Widget _tableHeader(bool isTablet, {bool showGuest = true}) {
     final l10n = AppLocalizations.of(context);
-    final fontSize = isTablet ? _headerFontTablet : _headerFontMobile;
+    final fontSize = isTablet ? _headerFontTablet : 11.0;
     final style = TextStyle(
         fontSize: fontSize,
         fontWeight: FontWeight.w700,
-        letterSpacing: 0.4,
+        letterSpacing: 0,
+        height: 1.1,
         color: Colors.grey[400]);
     return Container(
       color: Colors.white.withValues(alpha: 0.03),
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       child: Row(
         children: [
           const SizedBox(width: 40),
           if (showGuest)
-            Expanded(flex: 2, child: Text(l10n.guestLabel, style: style)),
-          Expanded(
-              child:
-                  Text(l10n.buyIn, textAlign: TextAlign.end, style: style)),
-          Expanded(
-              child:
-                  Text(l10n.cashOut, textAlign: TextAlign.end, style: style)),
-          Expanded(
-              child: Text(l10n.commissionLabel,
-                  textAlign: TextAlign.end, style: style)),
-          Expanded(
-              child: Text(l10n.winLossLabel,
-                  textAlign: TextAlign.end, style: style)),
+            Expanded(
+              flex: 2,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: Text(l10n.guestLabel,
+                    maxLines: 1, softWrap: false, style: style),
+              ),
+            ),
+          _headerCell(l10n.buyIn, style),
+          _headerCell(l10n.cashOut, style),
+          _headerCell(l10n.commissionLabel, style),
+          _headerCell(l10n.winLossLabel, style),
         ],
       ),
     );

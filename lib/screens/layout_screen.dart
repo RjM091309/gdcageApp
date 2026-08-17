@@ -375,6 +375,12 @@ class _LayoutScreenState extends State<LayoutScreen>
     );
   }
 
+  /// Ranking, Marker, and Weekly own their layout height; do not wrap them in the outer page scroller.
+  bool _usesInternalScroll(ViewType view) =>
+      view == ViewType.ranking ||
+      view == ViewType.marker ||
+      view == ViewType.daily;
+
   /// One page in the portrait PageView carousel.
   Widget _buildPortraitPage(BuildContext context, ViewType view) {
     const padding = EdgeInsets.all(24);
@@ -383,10 +389,9 @@ class _LayoutScreenState extends State<LayoutScreen>
       activeView: view,
       child: _buildView(view),
     );
-    if (view == ViewType.ranking) {
-      // Top-aligned (not Center): ranking manages its own bounded-height internal scroll, so
-      // when there's no data its short empty-state content should stay pinned at the top
-      // instead of floating in the middle of the page.
+    if (_usesInternalScroll(view)) {
+      // Top-aligned (not Center): these views manage bounded-height internal scroll, so
+      // short empty-state content stays pinned at the top instead of floating mid-page.
       return Padding(
         padding: padding,
         child: Align(
@@ -472,7 +477,7 @@ class _LayoutScreenState extends State<LayoutScreen>
                         Expanded(
                           child: !isWide
                               ? _buildPortraitPageView(context)
-                              : _activeView == ViewType.ranking
+                              : _usesInternalScroll(_activeView)
                                   ? Padding(
                                       padding: const EdgeInsets.all(24),
                                       child: Align(

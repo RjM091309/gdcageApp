@@ -89,38 +89,48 @@ class _DailySettlementViewState extends State<DailySettlementView> {
     });
   }
 
-  Widget _row(_StatementRow row, bool isTablet) {
+  Widget _row(_StatementRow row, {required double fontSize, required double vPad}) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+      padding: EdgeInsets.symmetric(horizontal: 14, vertical: vPad),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(row.label,
-              style: TextStyle(
-                  fontSize: isTablet ? 19 : 16,
-                  fontWeight: FontWeight.w600,
-                  color: Colors.grey[300])),
+          Expanded(
+            child: Text(row.label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                    fontSize: fontSize,
+                    fontWeight: FontWeight.w600,
+                    height: 1.15,
+                    color: Colors.grey[300])),
+          ),
+          const SizedBox(width: 8),
           Text(row.value,
               style: TextStyle(
-                  fontSize: isTablet ? 19 : 16,
+                  fontSize: fontSize,
                   fontWeight: FontWeight.bold,
+                  height: 1.15,
                   color: row.negative ? roseAccent : Colors.white)),
         ],
       ),
     );
   }
 
-  Widget _sectionTitle(String title, bool isTablet) {
+  Widget _sectionTitle(String title, {required double fontSize, required double vPad}) {
     return Container(
       width: double.infinity,
       color: primaryIndigo.withValues(alpha: 0.14),
-      padding: const EdgeInsets.symmetric(vertical: 8),
+      padding: EdgeInsets.symmetric(vertical: vPad),
       alignment: Alignment.center,
       child: Text(title,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
           style: TextStyle(
-              fontSize: isTablet ? 15 : 13,
+              fontSize: fontSize,
               fontWeight: FontWeight.w800,
-              letterSpacing: 1.2,
+              letterSpacing: 1.0,
+              height: 1.1,
               color: accentPurple)),
     );
   }
@@ -131,45 +141,65 @@ class _DailySettlementViewState extends State<DailySettlementView> {
     return LayoutBuilder(
       builder: (context, constraints) {
         final isTablet = constraints.maxWidth > 500;
+        final compact = !isTablet;
         final sections =
             _buildSections(_statement ?? const DashboardStatement.empty(), l10n);
-        return Transform.translate(
-          offset: const Offset(0, -6),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Container(
-                decoration: BoxDecoration(
-                  color: surfaceDarkStart,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: borderColor),
+
+        final mainPad = compact ? 8.0 : 14.0;
+        final gap = compact ? 6.0 : 12.0;
+        final headerPad = compact ? 5.0 : 8.0;
+        final rowFont = compact ? 13.0 : 19.0;
+        final headerFont = compact ? 11.0 : 15.0;
+        final mainFont = compact ? 13.0 : 18.0;
+
+        final statementChildren = <Widget>[
+          if (_loading)
+            const Expanded(
+              child: Center(child: CircularProgressIndicator()),
+            )
+          else
+            for (final section in sections) ...[
+              if (section.title != null)
+                _sectionTitle(section.title!,
+                    fontSize: headerFont, vPad: headerPad),
+              for (final row in section.rows) ...[
+                Expanded(
+                  child: Align(
+                    alignment: Alignment.center,
+                    child: _row(row, fontSize: rowFont, vPad: 0),
+                  ),
                 ),
-                padding: const EdgeInsets.symmetric(vertical: 14),
-                alignment: Alignment.center,
-                child: Text(l10n.mainLabel,
-                    style: TextStyle(
-                        fontSize: isTablet ? 18 : 15,
-                        fontWeight: FontWeight.bold,
-                        letterSpacing: 1,
-                        color: Colors.white)),
-              ),
-              const SizedBox(height: 12),
-              if (_loading)
-                const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 40),
-                  child: Center(child: CircularProgressIndicator()),
-                )
-              else
-                for (final section in sections) ...[
-                  if (section.title != null)
-                    _sectionTitle(section.title!, isTablet),
-                  for (final row in section.rows) ...[
-                    _row(row, isTablet),
-                    const Divider(height: 1, color: Colors.white12),
-                  ],
-                ],
+                const Divider(height: 1, thickness: 1, color: Colors.white12),
+              ],
             ],
-          ),
+        ];
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Container(
+              decoration: BoxDecoration(
+                color: surfaceDarkStart,
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: borderColor),
+              ),
+              padding: EdgeInsets.symmetric(vertical: mainPad),
+              alignment: Alignment.center,
+              child: Text(l10n.mainLabel,
+                  style: TextStyle(
+                      fontSize: mainFont,
+                      fontWeight: FontWeight.bold,
+                      letterSpacing: 1,
+                      color: Colors.white)),
+            ),
+            SizedBox(height: gap),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: statementChildren,
+              ),
+            ),
+          ],
         );
       },
     );
