@@ -93,7 +93,6 @@ class _DailySettlementViewState extends State<DailySettlementView> {
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 14, vertical: vPad),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Expanded(
             child: Text(row.label,
@@ -205,3 +204,4 @@ class _DailySettlementViewState extends State<DailySettlementView> {
     );
   }
 }
+

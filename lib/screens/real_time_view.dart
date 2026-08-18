@@ -10,8 +10,8 @@ import '../models/monthly_statistics.dart';
 import '../services/dashboard_summary_service.dart';
 import '../services/monthly_statistics_service.dart';
 import '../theme/app_theme.dart';
+import '../utils/fold_layout.dart';
 import '../widgets/skeleton_box.dart';
-import '../widgets/stat_card.dart';
 
 final _fmt =
     NumberFormat.currency(locale: 'en_PH', symbol: '₱', decimalDigits: 0);
@@ -85,10 +85,11 @@ class _RealTimeViewState extends State<RealTimeView> {
 
   Widget _buildHighlightCard() {
     final l10n = AppLocalizations.of(context);
+    final folded = FoldLayout.isFoldedCover(context);
     return Container(
-      padding: const EdgeInsets.fromLTRB(20, 16, 20, 18),
+      padding: EdgeInsets.fromLTRB(folded ? 12 : 16, folded ? 10 : 12, folded ? 12 : 16, folded ? 10 : 12),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(16),
         border: Border.all(color: emeraldAccent.withValues(alpha: 0.35)),
         gradient: LinearGradient(
           begin: Alignment.topLeft,
@@ -100,60 +101,49 @@ class _RealTimeViewState extends State<RealTimeView> {
         ),
       ),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
             children: [
               Container(
-                width: 36,
-                height: 36,
+                width: 32,
+                height: 32,
                 decoration: BoxDecoration(
                     color: emeraldAccent.withValues(alpha: 0.25),
-                    shape: BoxShape.circle),
+                    borderRadius: BorderRadius.circular(10)),
                 child: Icon(Icons.trending_up, size: 18, color: emeraldAccent),
               ),
               const Spacer(),
               Material(
-                color: surfaceDarkStart.withValues(alpha: 0.6),
+                color: Colors.white.withValues(alpha: 0.08),
                 borderRadius: BorderRadius.circular(20),
                 child: InkWell(
                   onTap: _showStatisticsDialog,
                   borderRadius: BorderRadius.circular(20),
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 18, vertical: 10),
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                     child: Text(l10n.statisticsLabel,
                         style: const TextStyle(
                             color: Colors.white,
-                            fontSize: 13,
-                            fontWeight: FontWeight.w600)),
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700)),
                   ),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 14),
+          SizedBox(height: folded ? 10 : 12),
           Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Expanded(
-                child: _metricBlock(
-                  label: l10n.winLossLabel,
-                  value: _summary?.winLoss,
-                ),
-              ),
+              Expanded(child: _metricBlock(l10n.winLossLabel, _summary?.winLoss)),
               Container(
                 width: 1,
-                height: 48,
-                margin: const EdgeInsets.symmetric(horizontal: 10),
-                color: Colors.white.withValues(alpha: 0.15),
+                height: folded ? 44 : 52,
+                margin: const EdgeInsets.symmetric(horizontal: 12),
+                color: Colors.white.withValues(alpha: 0.12),
               ),
-              Expanded(
-                child: _metricBlock(
-                  label: l10n.ngrLabel,
-                  value: _summary?.ngr,
-                ),
-              ),
+              Expanded(child: _metricBlock(l10n.ngrLabel, _summary?.ngr)),
             ],
           ),
         ],
@@ -161,47 +151,50 @@ class _RealTimeViewState extends State<RealTimeView> {
     );
   }
 
-  Widget _metricBlock({required String label, required int? value}) {
+  Color _signedAmountColor(int? value) {
+    if (value == null || value == 0) return Colors.white;
+    return value > 0 ? emeraldAccent : roseAccent;
+  }
+
+  Widget _metricBlock(String label, int? value) {
     return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.center,
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label,
-            textAlign: TextAlign.center,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-                fontSize: 15,
-                color: Colors.white,
-                fontWeight: FontWeight.bold)),
-        const SizedBox(height: 6),
-        SizedBox(
-          height: 26,
-          width: double.infinity,
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            alignment: Alignment.center,
-            child: _amountText(value, fontSize: 22, color: Colors.white),
+        Text(
+          label.toUpperCase(),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(
+            fontSize: 10,
+            color: Colors.white.withValues(alpha: 0.7),
+            fontWeight: FontWeight.w800,
+            letterSpacing: 0.6,
           ),
+        ),
+        const SizedBox(height: 6),
+        _amountText(
+          _summary == null ? null : value,
+          fontSize: FoldLayout.isFoldedCover(context) ? 16 : 20,
+          color: _signedAmountColor(value),
         ),
       ],
     );
   }
 
   Widget _amountText(int? value,
-      {required double fontSize, required Color color}) {
+      {required double fontSize,
+      required Color color,
+      Alignment alignment = Alignment.centerLeft}) {
     if (_loadingSummary || value == null) {
       return SkeletonBox(width: fontSize * 4, height: fontSize * 1.1);
     }
-    return Text(
-      _fmt.format(value),
-      maxLines: 1,
-      textAlign: TextAlign.center,
-      style: TextStyle(
-          fontSize: fontSize,
-          fontWeight: FontWeight.w800,
-          height: 1.1,
-          color: color),
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      alignment: alignment,
+      child: Text(_fmt.format(value),
+          maxLines: 1,
+          style: TextStyle(
+              fontSize: fontSize, fontWeight: FontWeight.bold, color: color)),
     );
   }
 
@@ -210,137 +203,118 @@ class _RealTimeViewState extends State<RealTimeView> {
       required Color color,
       required String label,
       required int? value}) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-      decoration: BoxDecoration(
-        color: cardBg,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: borderColor),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          Container(
-            width: 44,
-            height: 44,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-                color: color.withValues(alpha: 0.2),
-                borderRadius: BorderRadius.circular(12)),
-            child: Icon(icon, size: 22, color: color),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final h = constraints.maxHeight;
+        final tight = h.isFinite && h < 88;
+        final veryTight = h.isFinite && h < 72;
+        final padV = veryTight ? 4.0 : (tight ? 6.0 : 10.0);
+        final padH = FoldLayout.isFoldedCover(context) ? 12.0 : 16.0;
+        final iconBox = veryTight ? 26.0 : (tight ? 32.0 : 40.0);
+        final iconSize = veryTight ? 14.0 : (tight ? 16.0 : 20.0);
+        final labelSize = veryTight ? 11.0 : (tight ? 12.0 : 14.0);
+        final amountSize = veryTight ? 13.0 : (tight ? 14.0 : 16.0);
+        return Container(
+          padding: EdgeInsets.symmetric(horizontal: padH, vertical: padV),
+          decoration: BoxDecoration(
+            color: cardBg,
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: borderColor),
           ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                        fontSize: 14,
-                        height: 1.2,
-                        color: Colors.white,
-                        fontWeight: FontWeight.bold)),
-                const SizedBox(height: 4),
-                SizedBox(
-                  height: 22,
-                  width: double.infinity,
-                  child: Align(
-                    alignment: Alignment.centerLeft,
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
+          child: Row(
+            children: [
+              Container(
+                width: iconBox,
+                height: iconBox,
+                decoration: BoxDecoration(
+                    color: color.withValues(alpha: 0.2),
+                    borderRadius: BorderRadius.circular(10)),
+                child: Icon(icon, size: iconSize, color: color),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                            fontSize: labelSize,
+                            color: Colors.white,
+                            fontWeight: FontWeight.bold,
+                            height: 1.1)),
+                    SizedBox(height: veryTight ? 2 : 4),
+                    Align(
                       alignment: Alignment.centerLeft,
-                      child:
-                          _amountText(value, fontSize: 18, color: Colors.white),
+                      child: _amountText(value,
+                          fontSize: amountSize, color: Colors.white),
                     ),
-                  ),
+                  ],
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
-        ],
-      ),
+        );
+      },
     );
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final cards = [
+      _wideStatCard(
+          icon: Icons.account_balance_wallet,
+          color: amberAccent,
+          label: l10n.totalCommissionLabel,
+          value: _summary?.totalCommission),
+      _wideStatCard(
+          icon: Icons.casino,
+          color: tealAccent,
+          label: l10n.gameCommissionLabel,
+          value: _summary?.gameCommission),
+      _wideStatCard(
+          icon: Icons.layers,
+          color: accentPurple,
+          label: l10n.additionalCommissionLabel,
+          value: _summary?.additionalCommission),
+      _wideStatCard(
+          icon: Icons.shield,
+          color: roseAccent,
+          label: l10n.accumulatedExpenses,
+          value: _summary?.expenses),
+      _wideStatCard(
+          icon: Icons.videogame_asset,
+          color: primaryIndigo,
+          label: l10n.cageRollingLabel,
+          value: _summary?.cageRolling),
+      _wideStatCard(
+          icon: Icons.casino,
+          color: primaryIndigo,
+          label: l10n.casinoRollingLabel,
+          value: _summary?.casinoRolling),
+    ];
+
+    Widget fill(List<Widget> items) {
+      return Column(
+        children: [
+          for (var i = 0; i < items.length; i++) ...[
+            if (i > 0) const SizedBox(height: 6),
+            Expanded(child: ClipRect(child: items[i])),
+          ],
+        ],
+      );
+    }
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _buildHighlightCard(),
-        const SizedBox(height: 18),
-        LayoutBuilder(
-          builder: (context, constraints) {
-            final isDesktop = constraints.maxWidth >= 700;
-            return GridView.builder(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              itemCount: 3,
-              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 3,
-                mainAxisSpacing: isDesktop ? 16 : 10,
-                crossAxisSpacing: isDesktop ? 16 : 10,
-                mainAxisExtent: isDesktop ? 148 : 126,
-              ),
-              itemBuilder: (context, i) {
-                switch (i) {
-                  case 0:
-                    return StatCard(
-                      label: l10n.totalCommissionLabel,
-                      value: '',
-                      valueWidget: _amountText(_summary?.totalCommission,
-                          fontSize: isDesktop ? 16 : 13, color: Colors.white),
-                      icon: Icons.account_balance_wallet,
-                      color: StatCardColor.amber,
-                      centered: true,
-                    );
-                  case 1:
-                    return StatCard(
-                      label: l10n.gameCommissionLabel,
-                      value: '',
-                      valueWidget: _amountText(_summary?.gameCommission,
-                          fontSize: isDesktop ? 16 : 13, color: Colors.white),
-                      icon: Icons.casino,
-                      color: StatCardColor.teal,
-                      centered: true,
-                    );
-                  default:
-                    return StatCard(
-                      label: l10n.additionalCommissionLabel,
-                      value: '',
-                      valueWidget: _amountText(_summary?.additionalCommission,
-                          fontSize: isDesktop ? 16 : 13, color: Colors.white),
-                      icon: Icons.layers,
-                      color: StatCardColor.purple,
-                      centered: true,
-                    );
-                }
-              },
-            );
-          },
-        ),
-        const SizedBox(height: 14),
-        _wideStatCard(
-            icon: Icons.shield,
-            color: roseAccent,
-            label: l10n.accumulatedExpenses,
-            value: _summary?.expenses),
-        const SizedBox(height: 14),
-        _wideStatCard(
-            icon: Icons.videogame_asset,
-            color: primaryIndigo,
-            label: l10n.cageRollingLabel,
-            value: _summary?.cageRolling),
-        const SizedBox(height: 14),
-        _wideStatCard(
-            icon: Icons.casino,
-            color: primaryIndigo,
-            label: l10n.casinoRollingLabel,
-            value: _summary?.casinoRolling),
+        const SizedBox(height: 8),
+        Expanded(child: fill(cards)),
       ],
     );
   }
@@ -372,7 +346,24 @@ class _StatisticsDialogState extends State<_StatisticsDialog> {
     });
   }
 
-  static const _monthColumnWidth = 36.0;
+  static const _monthColumnWidth = 32.0;
+
+  String _compactAmount(int value) {
+    if (value == 0) return '0';
+    final sign = value < 0 ? '-' : '';
+    final abs = value.abs();
+    if (abs >= 1000000) {
+      final m = abs / 1000000;
+      final body = m >= 10 ? m.round().toString() : m.toStringAsFixed(1);
+      return '$sign${body}M';
+    }
+    if (abs >= 1000) {
+      final k = abs / 1000;
+      final body = k >= 10 ? k.round().toString() : k.toStringAsFixed(1);
+      return '$sign${body}K';
+    }
+    return NumberFormat.decimalPattern().format(value);
+  }
 
   /// Fill Jan–current month (or Jan–Dec for past years) so gaps like July still appear.
   List<MonthlyStatRow> _completeYearMonths(List<MonthlyStatRow> raw, int year) {
@@ -400,47 +391,59 @@ class _StatisticsDialogState extends State<_StatisticsDialog> {
     ];
   }
 
-  Widget _headerCell(String text) => Expanded(
-        child: FittedBox(
-          fit: BoxFit.scaleDown,
-          alignment: Alignment.centerRight,
-          child: Text(text,
+  Widget _headerCell(String text, {required bool compact}) => Expanded(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 2),
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerRight,
+            child: Text(
+              text,
               maxLines: 1,
               softWrap: false,
               textAlign: TextAlign.end,
               style: TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w600,
-                  color: Colors.grey[400])),
+                fontSize: compact ? 9 : 11,
+                fontWeight: FontWeight.w600,
+                color: Colors.grey[400],
+              ),
+            ),
+          ),
         ),
       );
 
-  Widget _monthCell(String month) => SizedBox(
+  Widget _monthCell(String month, {required bool compact}) => SizedBox(
         width: _monthColumnWidth,
-        child: Text(month,
-            style: const TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.bold,
-                color: Colors.white)),
+        child: Text(
+          month,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(
+              fontSize: compact ? 11 : 12,
+              fontWeight: FontWeight.bold,
+              color: Colors.white),
+        ),
       );
 
-  Widget _valueCell(int value, Color color) {
-    String text;
-    if (value == 0) {
-      text = '0';
-    } else if (value.abs() < 1000) {
-      // Small non-zero amounts (e.g. ₱450) would round to "0K" and look identical to an
-      // actually-zero month — show the exact figure instead of abbreviating.
-      text = NumberFormat.decimalPattern().format(value);
-    } else {
-      text = '${NumberFormat.decimalPattern().format((value / 1000).round())}K';
-    }
+  Widget _valueCell(int value, Color color, {required bool compact}) {
     return Expanded(
-      child: Text(
-        text,
-        textAlign: TextAlign.end,
-        style:
-            TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: color),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 2),
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: Alignment.centerRight,
+          child: Text(
+            _compactAmount(value),
+            maxLines: 1,
+            softWrap: false,
+            textAlign: TextAlign.end,
+            style: TextStyle(
+              fontSize: compact ? 10 : 12,
+              fontWeight: FontWeight.bold,
+              color: color,
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -449,22 +452,27 @@ class _StatisticsDialogState extends State<_StatisticsDialog> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final locale = AppLocaleScope.of(context).locale;
+    final compact = FoldLayout.isFoldedCover(context);
     final year = locale?.languageCode == 'en'
         ? '${DateTime.now().year}'
         : '${DateTime.now().year}년';
     final months = _loading
         ? const <MonthlyStatRow>[]
         : _completeYearMonths(_stats?.months ?? const [], _stats?.year ?? 0);
+    final rowGap = compact ? 8.0 : 14.0;
     return Dialog(
       backgroundColor: surfaceDarkMid,
-      insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+      insetPadding: EdgeInsets.symmetric(
+        horizontal: compact ? 10 : 16,
+        vertical: 24,
+      ),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
       child: ConstrainedBox(
         constraints: BoxConstraints(
           maxHeight: MediaQuery.sizeOf(context).height * 0.78,
         ),
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(12, 8, 8, 12),
+          padding: EdgeInsets.fromLTRB(compact ? 10 : 20, 16, compact ? 10 : 20, 12),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -472,62 +480,78 @@ class _StatisticsDialogState extends State<_StatisticsDialog> {
               Row(
                 children: [
                   Expanded(
-                    child: Padding(
-                      padding: const EdgeInsets.only(left: 8),
-                      child: Text(year,
-                          style: const TextStyle(
-                              fontSize: 17,
-                              fontWeight: FontWeight.bold,
-                              color: Colors.white)),
-                    ),
+                    child: Text(year,
+                        style: const TextStyle(
+                            fontSize: 17,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.white)),
                   ),
                   IconButton(
                     tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
+                    visualDensity: VisualDensity.compact,
                     onPressed: () => Navigator.of(context).pop(),
                     icon: const Icon(Icons.close, color: Colors.white70, size: 22),
                   ),
                 ],
               ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(8, 4, 8, 0),
-                child: Row(
-                  children: [
-                    const SizedBox(width: _monthColumnWidth),
-                    _headerCell(l10n.winLossLabel),
-                    _headerCell(l10n.shareLabel),
-                    _headerCell(l10n.commissionLabel),
-                    _headerCell(l10n.expensesLabel),
-                    _headerCell(l10n.ngrLabel),
-                  ],
-                ),
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  const SizedBox(width: _monthColumnWidth),
+                  _headerCell(
+                      compact && locale?.languageCode == 'en'
+                          ? 'W/L'
+                          : l10n.winLossLabel,
+                      compact: compact),
+                  _headerCell(l10n.shareLabel, compact: compact),
+                  _headerCell(
+                      compact && locale?.languageCode == 'en'
+                          ? 'Comm'
+                          : l10n.commissionLabel,
+                      compact: compact),
+                  _headerCell(
+                      compact && locale?.languageCode == 'en'
+                          ? 'Exp'
+                          : l10n.expensesLabel,
+                      compact: compact),
+                  _headerCell(l10n.ngrLabel, compact: compact),
+                ],
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: 8),
               const Divider(height: 1, color: Colors.white12),
               if (_loading)
                 const Padding(
                   padding: EdgeInsets.symmetric(vertical: 32),
                   child: Center(child: CircularProgressIndicator()),
                 )
+              else if (months.isEmpty)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 24),
+                  child: Center(
+                    child: Text(l10n.noDataYet,
+                        style: TextStyle(color: Colors.grey[500])),
+                  ),
+                )
               else
                 Flexible(
                   child: ListView.separated(
                     shrinkWrap: true,
-                    padding: const EdgeInsets.fromLTRB(8, 0, 8, 0),
                     itemCount: months.length,
                     separatorBuilder: (_, __) =>
                         const Divider(height: 1, color: Colors.white12),
                     itemBuilder: (context, i) {
                       final s = months[i];
                       return Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 12),
+                        padding: EdgeInsets.symmetric(vertical: rowGap),
                         child: Row(
                           children: [
-                            _monthCell(_monthLabel(s.monthKey, locale)),
-                            _valueCell(s.winLoss, amberAccent),
-                            _valueCell(s.share, roseAccent),
-                            _valueCell(s.commission, roseAccent),
-                            _valueCell(s.expenses, amberAccent),
-                            _valueCell(s.ngr, Colors.white),
+                            _monthCell(_monthLabel(s.monthKey, locale),
+                                compact: compact),
+                            _valueCell(s.winLoss, amberAccent, compact: compact),
+                            _valueCell(s.share, roseAccent, compact: compact),
+                            _valueCell(s.commission, roseAccent, compact: compact),
+                            _valueCell(s.expenses, amberAccent, compact: compact),
+                            _valueCell(s.ngr, Colors.white, compact: compact),
                           ],
                         ),
                       );
@@ -546,3 +570,4 @@ class _StatisticsDialogState extends State<_StatisticsDialog> {
     );
   }
 }
+
