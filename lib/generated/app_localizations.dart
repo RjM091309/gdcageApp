@@ -961,6 +961,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Line'**
   String get lineLabel;
+
+  /// No description provided for @anticipatedProfitLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Anticipated Profit'**
+  String get anticipatedProfitLabel;
+
+  /// No description provided for @anticipatedCasinoLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'CASINO'**
+  String get anticipatedCasinoLabel;
+
+  /// No description provided for @anticipatedCompanyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'COMPANY'**
+  String get anticipatedCompanyLabel;
+
+  /// No description provided for @wlLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'W/L'**
+  String get wlLabel;
+
+  /// No description provided for @wlRateLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'W/L Rate'**
+  String get wlRateLabel;
+
+  /// No description provided for @wlSettlementLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'W/L Settlement'**
+  String get wlSettlementLabel;
+
+  /// No description provided for @soaLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'SOA (F&B, Hotel)'**
+  String get soaLabel;
+
+  /// No description provided for @settlementComLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Settlement Com'**
+  String get settlementComLabel;
+
+  /// No description provided for @settlementAddiLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Settlement Addi'**
+  String get settlementAddiLabel;
+
+  /// No description provided for @grandTotalLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Grand Total'**
+  String get grandTotalLabel;
 }
 
 class _AppLocalizationsDelegate

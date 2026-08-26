@@ -8,34 +8,41 @@ import '../theme/app_theme.dart';
 
 final _fmt = NumberFormat.decimalPattern('en_US');
 
+enum _WeeklyTab { main, anticipated }
+
+enum _RowEmphasis { normal, total, grand }
+
 class _StatementRow {
   final String label;
   final String value;
   final bool negative;
+  final _RowEmphasis emphasis;
 
-  const _StatementRow(this.label, this.value, {this.negative = false});
+  const _StatementRow(this.label, this.value,
+      {this.negative = false, this.emphasis = _RowEmphasis.normal});
 }
 
 class _StatementSection {
   final String? title;
+  final Color? titleColor;
   final List<_StatementRow> rows;
 
-  const _StatementSection({this.title, required this.rows});
+  const _StatementSection({this.title, this.titleColor, required this.rows});
 }
 
 /// Natural-sign display: negative values shown in parens/red, matching the web dashboard's fmtAmt().
-_StatementRow _amtRow(String label, int value) {
+_StatementRow _amtRow(String label, int value, {_RowEmphasis emphasis = _RowEmphasis.normal}) {
   final isNeg = value < 0;
   final text = isNeg ? '(${_fmt.format(value.abs())})' : _fmt.format(value);
-  return _StatementRow(label, text, negative: isNeg);
+  return _StatementRow(label, text, negative: isNeg, emphasis: emphasis);
 }
 
 /// Liability display: always shown in parens/red unless exactly zero, matching the web
 /// dashboard's fmtNeg() — Credit/Expenses/Commission etc. are amounts owed, so the sign of the
 /// stored value doesn't matter, only whether there's a balance at all.
-_StatementRow _negRow(String label, int value) {
-  if (value == 0) return _StatementRow(label, '0');
-  return _StatementRow(label, '(${_fmt.format(value.abs())})', negative: true);
+_StatementRow _negRow(String label, int value, {_RowEmphasis emphasis = _RowEmphasis.normal}) {
+  if (value == 0) return _StatementRow(label, '0', emphasis: emphasis);
+  return _StatementRow(label, '(${_fmt.format(value.abs())})', negative: true, emphasis: emphasis);
 }
 
 List<_StatementSection> _buildSections(DashboardStatement s, AppLocalizations l10n) {
@@ -63,6 +70,31 @@ List<_StatementSection> _buildSections(DashboardStatement s, AppLocalizations l1
   ];
 }
 
+/// Anticipated Profit — same Casino/Company breakdown and formula as the web dashboard's
+/// "Anticipated Profit" card (views/dashboard.ejs): W/L * rate% = W/L Settlement, minus SOA
+/// gives the Casino total; Company total is Expenses + Loss + Commission + Add Charge; the
+/// Grand Total is Casino total minus Company total.
+List<_StatementSection> _buildAnticipatedSections(DashboardStatement s, AppLocalizations l10n) {
+  return [
+    _StatementSection(title: l10n.anticipatedCasinoLabel, rows: [
+      _amtRow(l10n.wlLabel, s.winLoss),
+      _StatementRow(l10n.wlRateLabel, '${s.wlRatePct.toStringAsFixed(2)}%'),
+      _amtRow(l10n.wlSettlementLabel, s.wlSettlement),
+      _negRow(l10n.soaLabel, s.soa),
+      _amtRow(l10n.total, s.casinoTotal, emphasis: _RowEmphasis.total),
+    ]),
+    _StatementSection(title: l10n.anticipatedCompanyLabel, titleColor: amberAccent, rows: [
+      _negRow(l10n.expensesLabel, s.expenses),
+      _negRow(l10n.lossAmountLabel, s.lossAmount),
+      _negRow(l10n.settlementComLabel, s.commission),
+      _negRow(l10n.settlementAddiLabel, s.additionalCommission),
+      for (final cat in s.serviceCategories) _amtRow(cat.label, cat.balance),
+      _negRow(l10n.total, s.companyExpenseTotal, emphasis: _RowEmphasis.total),
+      _amtRow(l10n.grandTotalLabel, s.grandTotal, emphasis: _RowEmphasis.grand),
+    ]),
+  ];
+}
+
 class DailySettlementView extends StatefulWidget {
   const DailySettlementView({super.key});
 
@@ -73,6 +105,7 @@ class DailySettlementView extends StatefulWidget {
 class _DailySettlementViewState extends State<DailySettlementView> {
   DashboardStatement? _statement;
   bool _loading = true;
+  _WeeklyTab _tab = _WeeklyTab.main;
 
   @override
   void initState() {
@@ -90,7 +123,27 @@ class _DailySettlementViewState extends State<DailySettlementView> {
   }
 
   Widget _row(_StatementRow row, {required double fontSize, required double vPad}) {
-    return Padding(
+    final isGrand = row.emphasis == _RowEmphasis.grand;
+    final isTotal = row.emphasis == _RowEmphasis.total;
+    final labelColor = isGrand
+        ? amberAccent
+        : (isTotal ? Colors.white : Colors.grey[300]);
+    final valueColor = row.negative ? roseAccent : (isGrand ? amberAccent : Colors.white);
+    return Container(
+      decoration: isGrand
+          ? BoxDecoration(
+              color: amberAccent.withValues(alpha: 0.14),
+              border: Border.all(color: amberAccent.withValues(alpha: 0.5)),
+              borderRadius: BorderRadius.circular(6),
+            )
+          : (isTotal
+              ? BoxDecoration(
+                  color: primaryIndigo.withValues(alpha: 0.14),
+                  border: Border.all(color: primaryIndigo.withValues(alpha: 0.45)),
+                  borderRadius: BorderRadius.circular(6),
+                )
+              : null),
+      margin: (isGrand || isTotal) ? const EdgeInsets.symmetric(horizontal: 6, vertical: 2) : null,
       padding: EdgeInsets.symmetric(horizontal: 14, vertical: vPad),
       child: Row(
         children: [
@@ -100,26 +153,102 @@ class _DailySettlementViewState extends State<DailySettlementView> {
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                     fontSize: fontSize,
-                    fontWeight: FontWeight.w600,
+                    fontWeight: isGrand || isTotal ? FontWeight.w800 : FontWeight.w600,
                     height: 1.15,
-                    color: Colors.grey[300])),
+                    color: labelColor)),
           ),
           const SizedBox(width: 8),
           Text(row.value,
               style: TextStyle(
-                  fontSize: fontSize,
+                  fontSize: isGrand ? fontSize + 1 : fontSize,
                   fontWeight: FontWeight.bold,
                   height: 1.15,
-                  color: row.negative ? roseAccent : Colors.white)),
+                  color: valueColor)),
         ],
       ),
     );
   }
 
-  Widget _sectionTitle(String title, {required double fontSize, required double vPad}) {
+  Widget _buildTabSegments(AppLocalizations l10n) {
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.04),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: borderColor),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.2),
+            blurRadius: 8,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Row(
+        children: [
+          Expanded(child: _tabSegment(l10n.mainLabel, _WeeklyTab.main, isFirst: true)),
+          Expanded(
+              child: _tabSegment(l10n.anticipatedProfitLabel, _WeeklyTab.anticipated,
+                  isFirst: false, isLast: true)),
+        ],
+      ),
+    );
+  }
+
+  Widget _tabSegment(String label, _WeeklyTab value, {required bool isFirst, bool isLast = false}) {
+    final selected = _tab == value;
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: () {
+          if (_tab != value) setState(() => _tab = value);
+        },
+        borderRadius: BorderRadius.horizontal(
+          left: Radius.circular(isFirst ? 10 : 4),
+          right: Radius.circular(isLast ? 10 : 4),
+        ),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+          decoration: BoxDecoration(
+            color: selected ? primaryIndigo.withValues(alpha: 0.35) : Colors.transparent,
+            borderRadius: BorderRadius.horizontal(
+              left: Radius.circular(isFirst ? 10 : 4),
+              right: Radius.circular(isLast ? 10 : 4),
+            ),
+            boxShadow: selected
+                ? [
+                    BoxShadow(
+                      color: primaryIndigo.withValues(alpha: 0.35),
+                      blurRadius: 12,
+                      offset: const Offset(0, 0),
+                    ),
+                  ]
+                : null,
+          ),
+          child: Center(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                color: selected ? Colors.white : Colors.white.withValues(alpha: 0.85),
+                letterSpacing: 0.3,
+              ),
+              textAlign: TextAlign.center,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _sectionTitle(String title, {required double fontSize, required double vPad, Color? color}) {
+    final tint = color ?? accentPurple;
     return Container(
       width: double.infinity,
-      color: primaryIndigo.withValues(alpha: 0.14),
+      color: tint.withValues(alpha: 0.14),
       padding: EdgeInsets.symmetric(vertical: vPad),
       alignment: Alignment.center,
       child: Text(title,
@@ -130,7 +259,7 @@ class _DailySettlementViewState extends State<DailySettlementView> {
               fontWeight: FontWeight.w800,
               letterSpacing: 1.0,
               height: 1.1,
-              color: accentPurple)),
+              color: tint)),
     );
   }
 
@@ -141,15 +270,15 @@ class _DailySettlementViewState extends State<DailySettlementView> {
       builder: (context, constraints) {
         final isTablet = constraints.maxWidth > 500;
         final compact = !isTablet;
-        final sections =
-            _buildSections(_statement ?? const DashboardStatement.empty(), l10n);
+        final statement = _statement ?? const DashboardStatement.empty();
+        final sections = _tab == _WeeklyTab.main
+            ? _buildSections(statement, l10n)
+            : _buildAnticipatedSections(statement, l10n);
 
-        final mainPad = compact ? 8.0 : 14.0;
         final gap = compact ? 6.0 : 12.0;
         final headerPad = compact ? 5.0 : 8.0;
         final rowFont = compact ? 13.0 : 19.0;
         final headerFont = compact ? 11.0 : 15.0;
-        final mainFont = compact ? 13.0 : 18.0;
 
         final statementChildren = <Widget>[
           if (_loading)
@@ -160,7 +289,7 @@ class _DailySettlementViewState extends State<DailySettlementView> {
             for (final section in sections) ...[
               if (section.title != null)
                 _sectionTitle(section.title!,
-                    fontSize: headerFont, vPad: headerPad),
+                    fontSize: headerFont, vPad: headerPad, color: section.titleColor),
               for (final row in section.rows) ...[
                 Expanded(
                   child: Align(
@@ -176,21 +305,7 @@ class _DailySettlementViewState extends State<DailySettlementView> {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Container(
-              decoration: BoxDecoration(
-                color: surfaceDarkStart,
-                borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: borderColor),
-              ),
-              padding: EdgeInsets.symmetric(vertical: mainPad),
-              alignment: Alignment.center,
-              child: Text(l10n.mainLabel,
-                  style: TextStyle(
-                      fontSize: mainFont,
-                      fontWeight: FontWeight.bold,
-                      letterSpacing: 1,
-                      color: Colors.white)),
-            ),
+            _buildTabSegments(l10n),
             SizedBox(height: gap),
             Expanded(
               child: Column(

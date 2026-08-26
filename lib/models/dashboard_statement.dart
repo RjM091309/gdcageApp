@@ -34,6 +34,15 @@ class DashboardStatement {
   final int tipBalance;
   final int guestLine;
 
+  // Anticipated Profit
+  final int winLoss;
+  final double wlRatePct;
+  final int wlSettlement;
+  final int soa;
+  final int casinoTotal;
+  final int companyExpenseTotal;
+  final int grandTotal;
+
   const DashboardStatement({
     required this.success,
     required this.company,
@@ -45,6 +54,13 @@ class DashboardStatement {
     required this.serviceCategories,
     required this.tipBalance,
     required this.guestLine,
+    required this.winLoss,
+    required this.wlRatePct,
+    required this.wlSettlement,
+    required this.soa,
+    required this.casinoTotal,
+    required this.companyExpenseTotal,
+    required this.grandTotal,
   });
 
   /// Parse numeric value from API (may be int, double, or string e.g. "12345.00" from MySQL DECIMAL).
@@ -74,6 +90,13 @@ class DashboardStatement {
           .toList(),
       tipBalance: numFromJson(json, 'tip_balance'),
       guestLine: numFromJson(json, 'guest_line'),
+      winLoss: numFromJson(json, 'win_loss'),
+      wlRatePct: double.tryParse(json['wl_rate_pct']?.toString() ?? '') ?? 0,
+      wlSettlement: numFromJson(json, 'wl_settlement'),
+      soa: numFromJson(json, 'soa'),
+      casinoTotal: numFromJson(json, 'casino_total'),
+      companyExpenseTotal: numFromJson(json, 'company_expense_total'),
+      grandTotal: numFromJson(json, 'grand_total'),
     );
   }
 
@@ -90,5 +113,12 @@ class DashboardStatement {
           serviceCategories: const [],
           tipBalance: 0,
           guestLine: 0,
+          winLoss: 0,
+          wlRatePct: 0,
+          wlSettlement: 0,
+          soa: 0,
+          casinoTotal: 0,
+          companyExpenseTotal: 0,
+          grandTotal: 0,
         );
 }

@@ -448,4 +448,34 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get lineLabel => 'Line';
+
+  @override
+  String get anticipatedProfitLabel => 'Anticipated Profit';
+
+  @override
+  String get anticipatedCasinoLabel => 'CASINO';
+
+  @override
+  String get anticipatedCompanyLabel => 'COMPANY';
+
+  @override
+  String get wlLabel => 'W/L';
+
+  @override
+  String get wlRateLabel => 'W/L Rate';
+
+  @override
+  String get wlSettlementLabel => 'W/L Settlement';
+
+  @override
+  String get soaLabel => 'SOA (F&B, Hotel)';
+
+  @override
+  String get settlementComLabel => 'Settlement Com';
+
+  @override
+  String get settlementAddiLabel => 'Settlement Addi';
+
+  @override
+  String get grandTotalLabel => 'Grand Total';
 }

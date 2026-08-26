@@ -157,5 +157,15 @@
   "etcTipLabel": "ETC (TIP)",
   "tipBalanceLabel": "Tip Balance",
   "depositOfGuestsLabel": "DEPOSIT OF GUESTS",
-  "lineLabel": "Line"
+  "lineLabel": "Line",
+  "anticipatedProfitLabel": "Anticipated Profit",
+  "anticipatedCasinoLabel": "CASINO",
+  "anticipatedCompanyLabel": "COMPANY",
+  "wlLabel": "W/L",
+  "wlRateLabel": "W/L Rate",
+  "wlSettlementLabel": "W/L Settlement",
+  "soaLabel": "SOA (F&B, Hotel)",
+  "settlementComLabel": "Settlement Com",
+  "settlementAddiLabel": "Settlement Addi",
+  "grandTotalLabel": "Grand Total"
 }

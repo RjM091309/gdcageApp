@@ -444,4 +444,34 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get lineLabel => '라인';
+
+  @override
+  String get anticipatedProfitLabel => '예상 수익';
+
+  @override
+  String get anticipatedCasinoLabel => '카지노';
+
+  @override
+  String get anticipatedCompanyLabel => '회사';
+
+  @override
+  String get wlLabel => 'W/L';
+
+  @override
+  String get wlRateLabel => 'W/L 비율';
+
+  @override
+  String get wlSettlementLabel => 'W/L 정산';
+
+  @override
+  String get soaLabel => 'SOA (식음료, 호텔)';
+
+  @override
+  String get settlementComLabel => '정산 수수료';
+
+  @override
+  String get settlementAddiLabel => '정산 추가';
+
+  @override
+  String get grandTotalLabel => '총합계';
 }
