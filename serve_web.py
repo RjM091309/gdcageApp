@@ -24,8 +24,7 @@ class Handler(SimpleHTTPRequestHandler):
     }
 
     def end_headers(self):
-        if self.path.split("?", 1)[0] in ("/", "/index.html"):
-            self.send_header("Cache-Control", "no-cache")
+        self.send_header("Cache-Control", "no-cache, no-store, must-revalidate")
         super().end_headers()
 
     def do_GET(self):
