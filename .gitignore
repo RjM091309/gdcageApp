@@ -46,3 +46,7 @@ app.*.map.json
 
 # Claude Code local config
 .claude/
+
+# Release signing (never commit keystore or passwords)
+/android/key.properties
+/android/keystore/
