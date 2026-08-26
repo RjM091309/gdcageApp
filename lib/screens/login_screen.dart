@@ -174,14 +174,11 @@ class _LoginScreenState extends State<LoginScreen> {
                       // Logo
                       Padding(
                         padding: const EdgeInsets.all(24),
-                        child: Opacity(
-                          opacity: 0.55,
-                          child: Image.asset(
-                            'assets/images/login.png',
-                            height: 250,
-                            fit: BoxFit.contain,
-                            errorBuilder: (_, __, ___) => Icon(Icons.dashboard, size: 200, color: primaryIndigo),
-                          ),
+                        child: Image.asset(
+                          'assets/images/logoOnly.png',
+                          height: 200,
+                          fit: BoxFit.contain,
+                          errorBuilder: (_, __, ___) => Icon(Icons.dashboard, size: 200, color: primaryIndigo),
                         ),
                       ),
                    
