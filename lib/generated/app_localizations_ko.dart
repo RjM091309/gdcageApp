@@ -413,6 +413,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get mainLabel => '메인';
 
   @override
+  String get availableAmountLabel => '可用金額';
+
+  @override
   String get companyLabel => '회사';
 
   @override

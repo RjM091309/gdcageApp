@@ -186,15 +186,17 @@ class _MonthlyViewState extends State<MonthlyView> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(
-            label.toUpperCase(),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: GoogleFonts.plusJakartaSans(
-              fontSize: 11,
-              fontWeight: FontWeight.bold,
-              color: labelColor ?? accentPurple,
-              letterSpacing: 1.1,
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              label.toUpperCase(),
+              maxLines: 1,
+              style: GoogleFonts.plusJakartaSans(
+                fontSize: 11,
+                fontWeight: FontWeight.bold,
+                color: labelColor ?? accentPurple,
+                letterSpacing: 1.1,
+              ),
             ),
           ),
           const SizedBox(height: 3),
@@ -268,7 +270,6 @@ class _MonthlyViewState extends State<MonthlyView> {
 
     return Container(
       margin: const EdgeInsets.fromLTRB(10, 0, 10, 8),
-      constraints: const BoxConstraints(maxHeight: 118),
       decoration: isSummary
           ? BoxDecoration(
               // Same "highlight card" pattern the rest of the app already uses for
@@ -302,27 +303,29 @@ class _MonthlyViewState extends State<MonthlyView> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     _rankBadge(rank, gold: isSummary),
                     const SizedBox(width: 8),
+                    // Name + code badge flow together and only spill onto a second line when
+                    // the row is too narrow to fit them side by side (e.g. long names on a
+                    // phone width) — never forced onto separate lines otherwise.
                     Expanded(
-                      child: Row(
+                      child: Wrap(
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        spacing: 6,
+                        runSpacing: 4,
                         children: [
-                          Flexible(
-                            child: Text(
-                              title,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: GoogleFonts.plusJakartaSans(
-                                fontSize: 18,
-                                fontWeight: isSummary ? FontWeight.w800 : FontWeight.w600,
-                                color: isSummary ? amberAccent : Colors.white,
-                                letterSpacing: -0.2,
-                              ),
+                          Text(
+                            title,
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 18,
+                              fontWeight: isSummary ? FontWeight.w800 : FontWeight.w600,
+                              color: isSummary ? amberAccent : Colors.white,
+                              letterSpacing: -0.2,
                             ),
                           ),
-                          if (code != null) ...[
-                            const SizedBox(width: 6),
+                          if (code != null)
                             Container(
                               padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
                               decoration: BoxDecoration(
@@ -339,10 +342,11 @@ class _MonthlyViewState extends State<MonthlyView> {
                                 ),
                               ),
                             ),
-                          ],
                         ],
                       ),
                     ),
+                    // Game-# badge stays pinned to a fixed right-hand slot (not flowed with
+                    // the name), so it lands in the same spot on every card / screen width.
                     if (row != null) ...[
                       const SizedBox(width: 8),
                       Container(
@@ -367,7 +371,10 @@ class _MonthlyViewState extends State<MonthlyView> {
                       Icon(
                         expanded ? Icons.expand_less : Icons.expand_more,
                         size: 20,
-                        color: Colors.white.withValues(alpha: 0.6),
+                        // Gold summary card needs a higher-contrast icon than the plain
+                        // white-alpha used on regular cards, or it disappears into the
+                        // amber gradient background.
+                        color: isSummary ? amberAccent : Colors.white.withValues(alpha: 0.6),
                       ),
                     ],
                   ],

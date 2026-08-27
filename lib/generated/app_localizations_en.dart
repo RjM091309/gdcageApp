@@ -417,6 +417,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mainLabel => 'Main';
 
   @override
+  String get availableAmountLabel => '可用金額';
+
+  @override
   String get companyLabel => 'Company';
 
   @override

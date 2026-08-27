@@ -896,6 +896,12 @@ abstract class AppLocalizations {
   /// **'Main'**
   String get mainLabel;
 
+  /// No description provided for @availableAmountLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'可用金額'**
+  String get availableAmountLabel;
+
   /// No description provided for @companyLabel.
   ///
   /// In en, this message translates to:
