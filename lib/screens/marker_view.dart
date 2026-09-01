@@ -383,7 +383,7 @@ class _CreditStyleCard extends StatelessWidget {
                   Text(
                     marker.agent,
                     style: const TextStyle(
-                      fontSize: 13,
+                      fontSize: 21,
                       fontWeight: FontWeight.bold,
                       color: Colors.white,
                       letterSpacing: 0.4,
@@ -402,7 +402,7 @@ class _CreditStyleCard extends StatelessWidget {
                             Text(
                               l10n.activeBalance,
                               style: TextStyle(
-                                  fontSize: 8,
+                                  fontSize: 10,
                                   fontWeight: FontWeight.w600,
                                   color: Colors.white.withValues(alpha: 0.5),
                                   letterSpacing: 0.8),
@@ -410,7 +410,7 @@ class _CreditStyleCard extends StatelessWidget {
                             Text(
                               _fmt.format(marker.balance),
                               style: TextStyle(
-                                fontSize: 17,
+                                fontSize: 21,
                                 fontWeight: FontWeight.w800,
                                 height: 1.15,
                                 color: marker.balance >= 0

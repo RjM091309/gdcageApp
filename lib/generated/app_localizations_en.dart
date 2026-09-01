@@ -375,19 +375,37 @@ class AppLocalizationsEn extends AppLocalizations {
   String get totalCommissionLabel => 'Total Commission';
 
   @override
+  String get totalCommissionSubtitle => 'All Earnings Combined';
+
+  @override
   String get gameCommissionLabel => 'Game Commission';
+
+  @override
+  String get gameCommissionSubtitle => 'From Game Activities';
 
   @override
   String get additionalCommissionLabel => 'Additional Commission';
 
   @override
+  String get additionalCommissionSubtitle => 'Extra Incentives';
+
+  @override
   String get expensesLabel => 'Expenses';
+
+  @override
+  String get expensesSubtitle => 'Operational Expenses';
 
   @override
   String get cageRollingLabel => 'Cage Rolling';
 
   @override
+  String get cageRollingSubtitle => 'Cage Transactions';
+
+  @override
   String get casinoRollingLabel => 'Casino Rolling';
+
+  @override
+  String get casinoRollingSubtitle => 'Casino Transactions';
 
   @override
   String get shareLabel => 'Share';

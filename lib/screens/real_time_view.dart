@@ -105,14 +105,6 @@ class _RealTimeViewState extends State<RealTimeView> {
         children: [
           Row(
             children: [
-              Container(
-                width: 32,
-                height: 32,
-                decoration: BoxDecoration(
-                    color: emeraldAccent.withValues(alpha: 0.25),
-                    borderRadius: BorderRadius.circular(10)),
-                child: Icon(Icons.trending_up, size: 18, color: emeraldAccent),
-              ),
               const Spacer(),
               Material(
                 color: Colors.white.withValues(alpha: 0.08),
@@ -121,12 +113,21 @@ class _RealTimeViewState extends State<RealTimeView> {
                   onTap: _showStatisticsDialog,
                   borderRadius: BorderRadius.circular(20),
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                    child: Text(l10n.statisticsLabel,
-                        style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 11,
-                            fontWeight: FontWeight.w700)),
+                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(Icons.bar_chart_rounded, size: 14, color: Colors.white),
+                        const SizedBox(width: 6),
+                        Text(l10n.statisticsLabel,
+                            style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 11,
+                                fontWeight: FontWeight.w700)),
+                        const SizedBox(width: 2),
+                        const Icon(Icons.chevron_right, size: 14, color: Colors.white70),
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -136,14 +137,18 @@ class _RealTimeViewState extends State<RealTimeView> {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Expanded(child: _metricBlock(l10n.winLossLabel, _summary?.winLoss)),
+              Expanded(
+                  child: _metricBlock(l10n.winLossLabel, _summary?.winLoss,
+                      icon: Icons.trending_up)),
               Container(
                 width: 1,
-                height: folded ? 44 : 52,
+                height: folded ? 52 : 60,
                 margin: const EdgeInsets.symmetric(horizontal: 12),
                 color: Colors.white.withValues(alpha: 0.12),
               ),
-              Expanded(child: _metricBlock(l10n.ngrLabel, _summary?.ngr)),
+              Expanded(
+                  child: _metricBlock(l10n.ngrLabel, _summary?.ngr,
+                      icon: Icons.account_balance_wallet)),
             ],
           ),
         ],
@@ -156,25 +161,40 @@ class _RealTimeViewState extends State<RealTimeView> {
     return value > 0 ? emeraldAccent : roseAccent;
   }
 
-  Widget _metricBlock(String label, int? value) {
+  Widget _metricBlock(String label, int? value, {required IconData icon}) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          label.toUpperCase(),
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: TextStyle(
-            fontSize: 10,
-            color: Colors.white.withValues(alpha: 0.7),
-            fontWeight: FontWeight.w800,
-            letterSpacing: 0.6,
-          ),
+        Row(
+          children: [
+            Container(
+              width: 30,
+              height: 30,
+              decoration: BoxDecoration(
+                  color: emeraldAccent.withValues(alpha: 0.25),
+                  borderRadius: BorderRadius.circular(9)),
+              child: Icon(icon, size: 16, color: emeraldAccent),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                label.toUpperCase(),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 10,
+                  color: Colors.white.withValues(alpha: 0.7),
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: 0.6,
+                ),
+              ),
+            ),
+          ],
         ),
-        const SizedBox(height: 6),
+        const SizedBox(height: 8),
         _amountText(
           _summary == null ? null : value,
-          fontSize: FoldLayout.isFoldedCover(context) ? 16 : 20,
+          fontSize: FoldLayout.isFoldedCover(context) ? 18 : 22,
           color: _signedAmountColor(value),
         ),
       ],
@@ -202,58 +222,87 @@ class _RealTimeViewState extends State<RealTimeView> {
       {required IconData icon,
       required Color color,
       required String label,
+      required String subtitle,
       required int? value}) {
     return LayoutBuilder(
       builder: (context, constraints) {
         final h = constraints.maxHeight;
-        final tight = h.isFinite && h < 88;
-        final veryTight = h.isFinite && h < 72;
-        final padV = veryTight ? 4.0 : (tight ? 6.0 : 10.0);
-        final padH = FoldLayout.isFoldedCover(context) ? 12.0 : 16.0;
-        final iconBox = veryTight ? 26.0 : (tight ? 32.0 : 40.0);
-        final iconSize = veryTight ? 14.0 : (tight ? 16.0 : 20.0);
-        final labelSize = veryTight ? 11.0 : (tight ? 12.0 : 14.0);
-        final amountSize = veryTight ? 13.0 : (tight ? 14.0 : 16.0);
+        final tight = h.isFinite && h < 110;
+        final veryTight = h.isFinite && h < 80;
+        final padV = veryTight ? 10.0 : (tight ? 14.0 : 20.0);
+        final padH = FoldLayout.isFoldedCover(context) ? 14.0 : 20.0;
+        final iconBox = veryTight ? 30.0 : (tight ? 40.0 : 52.0);
+        final iconSize = veryTight ? 16.0 : (tight ? 20.0 : 26.0);
+        final labelSize = veryTight ? 13.0 : (tight ? 16.0 : 18.0);
+        final subtitleSize = veryTight ? 10.0 : (tight ? 11.0 : 12.0);
+        final amountSize = veryTight ? 18.0 : (tight ? 23.0 : 30.0);
         return Container(
           padding: EdgeInsets.symmetric(horizontal: padH, vertical: padV),
           decoration: BoxDecoration(
             color: cardBg,
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: borderColor),
+            borderRadius: BorderRadius.circular(16),
+            border: Border(
+              top: BorderSide(color: borderColor),
+              left: BorderSide(color: borderColor),
+              right: BorderSide(color: borderColor),
+              bottom: BorderSide(color: color.withValues(alpha: 0.8), width: 3),
+            ),
           ),
-          child: Row(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Container(
-                width: iconBox,
-                height: iconBox,
-                decoration: BoxDecoration(
-                    color: color.withValues(alpha: 0.2),
-                    borderRadius: BorderRadius.circular(10)),
-                child: Icon(icon, size: iconSize, color: color),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(label,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                            fontSize: labelSize,
-                            color: Colors.white,
-                            fontWeight: FontWeight.bold,
-                            height: 1.1)),
-                    SizedBox(height: veryTight ? 2 : 4),
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: _amountText(value,
-                          fontSize: amountSize, color: Colors.white),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  Container(
+                    width: iconBox,
+                    height: iconBox,
+                    decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                          colors: [
+                            color.withValues(alpha: 0.35),
+                            color.withValues(alpha: 0.15),
+                          ],
+                        ),
+                        borderRadius: BorderRadius.circular(14)),
+                    child: Icon(icon, size: iconSize, color: color),
+                  ),
+                  SizedBox(width: veryTight ? 8.0 : 12.0),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(label,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                                fontSize: labelSize,
+                                color: Colors.white,
+                                fontWeight: FontWeight.w700,
+                                height: 1.2)),
+                        if (!veryTight) ...[
+                          const SizedBox(height: 2),
+                          Text(subtitle,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                  fontSize: subtitleSize,
+                                  color: Colors.white.withValues(alpha: 0.5),
+                                  fontWeight: FontWeight.w500)),
+                        ],
+                      ],
                     ),
-                  ],
-                ),
+                  ),
+                ],
+              ),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: _amountText(value,
+                    fontSize: amountSize, color: Colors.white),
               ),
             ],
           ),
@@ -270,43 +319,60 @@ class _RealTimeViewState extends State<RealTimeView> {
           icon: Icons.account_balance_wallet,
           color: amberAccent,
           label: l10n.totalCommissionLabel,
+          subtitle: l10n.totalCommissionSubtitle,
           value: _summary?.totalCommission),
       _wideStatCard(
           icon: Icons.casino,
           color: tealAccent,
           label: l10n.gameCommissionLabel,
+          subtitle: l10n.gameCommissionSubtitle,
           value: _summary?.gameCommission),
       _wideStatCard(
           icon: Icons.layers,
           color: accentPurple,
           label: l10n.additionalCommissionLabel,
+          subtitle: l10n.additionalCommissionSubtitle,
           value: _summary?.additionalCommission),
       _wideStatCard(
           icon: Icons.shield,
           color: roseAccent,
           label: l10n.accumulatedExpenses,
+          subtitle: l10n.expensesSubtitle,
           value: _summary?.expenses),
       _wideStatCard(
           icon: Icons.videogame_asset,
           color: primaryIndigo,
           label: l10n.cageRollingLabel,
+          subtitle: l10n.cageRollingSubtitle,
           value: _summary?.cageRolling),
       _wideStatCard(
           icon: Icons.casino,
           color: primaryIndigo,
           label: l10n.casinoRollingLabel,
+          subtitle: l10n.casinoRollingSubtitle,
           value: _summary?.casinoRolling),
     ];
 
     Widget fill(List<Widget> items) {
-      return Column(
-        children: [
-          for (var i = 0; i < items.length; i++) ...[
-            if (i > 0) const SizedBox(height: 6),
-            Expanded(child: ClipRect(child: items[i])),
-          ],
-        ],
-      );
+      final rows = <Widget>[];
+      for (var i = 0; i < items.length; i += 2) {
+        if (rows.isNotEmpty) rows.add(const SizedBox(height: 6));
+        rows.add(Expanded(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(child: ClipRect(child: items[i])),
+              const SizedBox(width: 6),
+              Expanded(
+                child: i + 1 < items.length
+                    ? ClipRect(child: items[i + 1])
+                    : const SizedBox(),
+              ),
+            ],
+          ),
+        ));
+      }
+      return Column(children: rows);
     }
 
     return Column(
