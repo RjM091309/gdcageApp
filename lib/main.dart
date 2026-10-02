@@ -136,7 +136,7 @@ class _AuthGateState extends State<_AuthGate> {
     final token = await AuthService.instance.getToken();
     if (token != null && token.isNotEmpty) {
       final user = await AuthService.instance.getStoredUser();
-      if (user != null && user.permissions != 1) {
+      if (user != null && user.permissions != 0) {
         await AuthService.instance.logout();
       }
     }
@@ -189,7 +189,7 @@ class _AuthGateState extends State<_AuthGate> {
     if (!mounted) return;
     setState(() {
       _attemptingFingerprint = false;
-      if (user != null && user.permissions == 1) _isLoggedIn = true;
+      if (user != null && user.permissions == 0) _isLoggedIn = true;
     });
   }
 

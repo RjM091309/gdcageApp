@@ -100,7 +100,7 @@ class _LoginScreenState extends State<LoginScreen> {
     final user = await AuthService.instance.login(username: username, password: password);
     if (!mounted) return;
     final l10n = AppLocalizations.of(context);
-    if (user != null && user.permissions == 1) {
+    if (user != null && user.permissions == 0) {
       widget.onLoginSuccess();
     } else {
       await AuthService.instance.clearRememberMe();
@@ -129,7 +129,7 @@ class _LoginScreenState extends State<LoginScreen> {
     final user = await AuthService.instance.login(username: username, password: password);
     if (!mounted) return;
     if (user != null) {
-      if (user.permissions != 1) {
+      if (user.permissions != 0) {
         await AuthService.instance.logout();
         if (!mounted) return;
         setState(() {
