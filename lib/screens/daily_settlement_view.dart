@@ -17,9 +17,14 @@ class _StatementRow {
   final String value;
   final bool negative;
   final _RowEmphasis emphasis;
+  final Color? labelColor;
+  final Color? valueColor;
 
   const _StatementRow(this.label, this.value,
-      {this.negative = false, this.emphasis = _RowEmphasis.normal});
+      {this.negative = false,
+      this.emphasis = _RowEmphasis.normal,
+      this.labelColor,
+      this.valueColor});
 }
 
 class _StatementSection {
@@ -31,10 +36,12 @@ class _StatementSection {
 }
 
 /// Natural-sign display: negative values shown in parens/red, matching the web dashboard's fmtAmt().
-_StatementRow _amtRow(String label, int value, {_RowEmphasis emphasis = _RowEmphasis.normal}) {
+_StatementRow _amtRow(String label, int value,
+    {_RowEmphasis emphasis = _RowEmphasis.normal, Color? labelColor, Color? valueColor}) {
   final isNeg = value < 0;
   final text = isNeg ? '(${_fmt.format(value.abs())})' : _fmt.format(value);
-  return _StatementRow(label, text, negative: isNeg, emphasis: emphasis);
+  return _StatementRow(label, text,
+      negative: isNeg, emphasis: emphasis, labelColor: labelColor, valueColor: valueColor);
 }
 
 /// Liability display: always shown in parens/red unless exactly zero, matching the web
@@ -47,7 +54,11 @@ _StatementRow _negRow(String label, int value, {_RowEmphasis emphasis = _RowEmph
 
 List<_StatementSection> _buildSections(DashboardStatement s, AppLocalizations l10n) {
   return [
-    _StatementSection(rows: [_amtRow(l10n.companyLabel, s.company)]),
+    _StatementSection(rows: [
+      _amtRow(l10n.availableAmountLabel, s.mainAvailableAmount,
+          labelColor: amberAccent, valueColor: amberAccent),
+      _amtRow(l10n.companyLabel, s.company),
+    ]),
     _StatementSection(title: l10n.liabilitiesLabel, rows: [
       _negRow(l10n.creditLabel, s.credit),
       _negRow(l10n.expensesLabel, s.expenses),
@@ -125,26 +136,36 @@ class _DailySettlementViewState extends State<DailySettlementView> {
   Widget _row(_StatementRow row, {required double fontSize, required double vPad}) {
     final isGrand = row.emphasis == _RowEmphasis.grand;
     final isTotal = row.emphasis == _RowEmphasis.total;
-    final labelColor = isGrand
-        ? amberAccent
-        : (isTotal ? Colors.white : Colors.grey[300]);
-    final valueColor = row.negative ? roseAccent : (isGrand ? amberAccent : Colors.white);
+    final labelColor = row.labelColor ??
+        (isGrand ? amberAccent : (isTotal ? accentPurple : Colors.grey[300]));
+    final valueColor = row.negative
+        ? roseAccent
+        : (row.valueColor ?? (isGrand ? amberAccent : (isTotal ? accentPurple : Colors.white)));
     return Container(
+      // Grand Total mirrors the COMPANY section header's look (flat tint, no glow/border).
       decoration: isGrand
-          ? BoxDecoration(
-              color: amberAccent.withValues(alpha: 0.14),
-              border: Border.all(color: amberAccent.withValues(alpha: 0.5)),
-              borderRadius: BorderRadius.circular(6),
-            )
+          ? BoxDecoration(color: amberAccent.withValues(alpha: 0.14))
           : (isTotal
               ? BoxDecoration(
-                  color: primaryIndigo.withValues(alpha: 0.14),
-                  border: Border.all(color: primaryIndigo.withValues(alpha: 0.45)),
-                  borderRadius: BorderRadius.circular(6),
+                  gradient: LinearGradient(
+                    begin: Alignment.centerLeft,
+                    end: Alignment.centerRight,
+                    colors: [
+                      primaryIndigo.withValues(alpha: 0.28),
+                      primaryPurple.withValues(alpha: 0.16),
+                    ],
+                  ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: primaryIndigo.withValues(alpha: 0.2),
+                      blurRadius: 8,
+                      offset: const Offset(0, 2),
+                    ),
+                  ],
                 )
               : null),
-      margin: (isGrand || isTotal) ? const EdgeInsets.symmetric(horizontal: 6, vertical: 2) : null,
-      padding: EdgeInsets.symmetric(horizontal: 14, vertical: vPad),
+      margin: (isGrand || isTotal) ? const EdgeInsets.symmetric(horizontal: 6, vertical: 3) : null,
+      padding: EdgeInsets.symmetric(horizontal: 14, vertical: (isGrand || isTotal) ? vPad + 2 : vPad),
       child: Row(
         children: [
           Expanded(

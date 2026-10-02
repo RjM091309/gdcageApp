@@ -371,19 +371,37 @@ class AppLocalizationsKo extends AppLocalizations {
   String get totalCommissionLabel => '토탈 커미션';
 
   @override
+  String get totalCommissionSubtitle => '전체 수익 합계';
+
+  @override
   String get gameCommissionLabel => '게임 커미션';
+
+  @override
+  String get gameCommissionSubtitle => '게임 활동 수익';
 
   @override
   String get additionalCommissionLabel => '어디셔널 커미션';
 
   @override
+  String get additionalCommissionSubtitle => '추가 인센티브';
+
+  @override
   String get expensesLabel => '지출';
+
+  @override
+  String get expensesSubtitle => '운영 지출';
 
   @override
   String get cageRollingLabel => '케이지롤링';
 
   @override
+  String get cageRollingSubtitle => '케이지 거래';
+
+  @override
   String get casinoRollingLabel => '카지노롤링';
+
+  @override
+  String get casinoRollingSubtitle => '카지노 거래';
 
   @override
   String get shareLabel => '셰어';
@@ -411,6 +429,9 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get mainLabel => '메인';
+
+  @override
+  String get availableAmountLabel => '可用金額';
 
   @override
   String get companyLabel => '회사';

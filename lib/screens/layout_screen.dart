@@ -787,8 +787,11 @@ class _LayoutScreenState extends State<LayoutScreen>
           ),
           child: Row(
             children: [
-              Icon(Icons.check,
-                  size: 20, color: isSelected ? primaryIndigo : Colors.grey),
+              SizedBox(
+                width: 20,
+                height: 20,
+                child: isSelected ? Icon(Icons.check, size: 20, color: primaryIndigo) : null,
+              ),
               const SizedBox(width: 12),
               Expanded(
                 child: Text(label,
@@ -1167,7 +1170,10 @@ class _LayoutScreenState extends State<LayoutScreen>
             visualDensity: iconDensity,
             tooltip: AppLocalizations.of(context).language,
             onPressed: () => setState(() => _languageOpen = true),
-            icon: const Icon(Icons.language, color: Colors.grey, size: 24),
+            icon: Text(
+              AppLocaleScope.of(context).locale?.languageCode == 'en' ? '🇺🇸' : '🇰🇷',
+              style: const TextStyle(fontSize: 20),
+            ),
           ),
           if (kNotificationsEnabled)
             IconButton(

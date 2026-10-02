@@ -1,3 +1,5 @@
+import 'dart:ui' as ui;
+
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
@@ -56,7 +58,8 @@ class _MonthlyViewState extends State<MonthlyView> {
     final expanding = !_settledExpanded;
     setState(() => _settledExpanded = expanding);
     if (!expanding) return;
-    final box = _ongoingSectionKey.currentContext?.findRenderObject() as RenderBox?;
+    final box =
+        _ongoingSectionKey.currentContext?.findRenderObject() as RenderBox?;
     if (box == null || !box.hasSize) return;
     _scrollController.animateTo(
       box.size.height,
@@ -78,7 +81,23 @@ class _MonthlyViewState extends State<MonthlyView> {
   }
 
   Future<void> _load() async {
-    final games = await MonthlyGamesService.instance.fetchMonthlyGames();
+    // Touch every Plus Jakarta Sans weight the ongoing table measures with (see
+    // _fitFontSize) so their fetch starts now, then wait for it (best-effort, capped)
+    // before the table ever renders. Without this, the table's one-shot font-fit
+    // measurement can run against fallback-font metrics moments before the real,
+    // usually-wider face swaps in — and a row already sized for the fallback then
+    // overflows past its column, which is what was clipping trailing characters.
+    GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w500);
+    GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w600);
+    GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w700);
+    final gamesFuture = MonthlyGamesService.instance.fetchMonthlyGames();
+    try {
+      await GoogleFonts.pendingFonts().timeout(const Duration(seconds: 4));
+    } catch (_) {
+      // Offline or the font CDN is unreachable — proceed with the fallback font
+      // rather than leave the screen spinning forever.
+    }
+    final games = await gamesFuture;
     if (!mounted) return;
     setState(() {
       _games = games;
@@ -127,7 +146,9 @@ class _MonthlyViewState extends State<MonthlyView> {
             duration: const Duration(milliseconds: 200),
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
             decoration: BoxDecoration(
-              color: selected ? primaryIndigo.withValues(alpha: 0.4) : Colors.transparent,
+              color: selected
+                  ? primaryIndigo.withValues(alpha: 0.4)
+                  : Colors.transparent,
               borderRadius: BorderRadius.horizontal(
                 left: Radius.circular(isFirst ? 14 : 4),
                 right: Radius.circular(isLast ? 14 : 4),
@@ -149,7 +170,9 @@ class _MonthlyViewState extends State<MonthlyView> {
               style: GoogleFonts.plusJakartaSans(
                 fontSize: 14,
                 fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-                color: selected ? Colors.white : Colors.white.withValues(alpha: 0.75),
+                color: selected
+                    ? Colors.white
+                    : Colors.white.withValues(alpha: 0.75),
                 letterSpacing: 0.6,
               ),
             ),
@@ -165,9 +188,14 @@ class _MonthlyViewState extends State<MonthlyView> {
       height: 26,
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        color: gold ? amberAccent.withValues(alpha: 0.18) : primaryIndigo.withValues(alpha: 0.18),
+        color: gold
+            ? amberAccent.withValues(alpha: 0.18)
+            : primaryIndigo.withValues(alpha: 0.18),
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: gold ? amberAccent.withValues(alpha: 0.4) : primaryIndigo.withValues(alpha: 0.28)),
+        border: Border.all(
+            color: gold
+                ? amberAccent.withValues(alpha: 0.4)
+                : primaryIndigo.withValues(alpha: 0.28)),
       ),
       child: Text(
         rank,
@@ -181,7 +209,8 @@ class _MonthlyViewState extends State<MonthlyView> {
     );
   }
 
-  Widget _metric(String label, String value, Color valueColor, {Color? labelColor}) {
+  Widget _metric(String label, String value, Color valueColor,
+      {Color? labelColor}) {
     return Expanded(
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -234,13 +263,18 @@ class _MonthlyViewState extends State<MonthlyView> {
         );
     return Row(
       children: [
-        _metric(l10n.buyIn, buyIn, Colors.white.withValues(alpha: 0.92), labelColor: labelColor),
+        _metric(l10n.buyIn, buyIn, Colors.white.withValues(alpha: 0.92),
+            labelColor: labelColor),
         sep(),
-        _metric(l10n.cashOut, cashOut, Colors.white.withValues(alpha: 0.92), labelColor: labelColor),
+        _metric(l10n.cashOut, cashOut, Colors.white.withValues(alpha: 0.92),
+            labelColor: labelColor),
         sep(),
-        _metric(l10n.commissionLabel, commission, Colors.white.withValues(alpha: 0.92), labelColor: labelColor),
+        _metric(l10n.commissionLabel, commission,
+            Colors.white.withValues(alpha: 0.92),
+            labelColor: labelColor),
         sep(),
-        _metric(l10n.winLossLabel, winLoss, winLossColor, labelColor: labelColor),
+        _metric(l10n.winLossLabel, winLoss, winLossColor,
+            labelColor: labelColor),
       ],
     );
   }
@@ -315,7 +349,9 @@ class _MonthlyViewState extends State<MonthlyView> {
                               overflow: TextOverflow.ellipsis,
                               style: GoogleFonts.plusJakartaSans(
                                 fontSize: 18,
-                                fontWeight: isSummary ? FontWeight.w800 : FontWeight.w600,
+                                fontWeight: isSummary
+                                    ? FontWeight.w800
+                                    : FontWeight.w600,
                                 color: isSummary ? amberAccent : Colors.white,
                                 letterSpacing: -0.2,
                               ),
@@ -324,7 +360,8 @@ class _MonthlyViewState extends State<MonthlyView> {
                           if (code != null) ...[
                             const SizedBox(width: 6),
                             Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 7, vertical: 2),
                               decoration: BoxDecoration(
                                 color: primaryIndigo.withValues(alpha: 0.16),
                                 borderRadius: BorderRadius.circular(20),
@@ -346,7 +383,8 @@ class _MonthlyViewState extends State<MonthlyView> {
                     if (row != null) ...[
                       const SizedBox(width: 8),
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 7, vertical: 2),
                         decoration: BoxDecoration(
                           color: Colors.white.withValues(alpha: 0.06),
                           borderRadius: BorderRadius.circular(20),
@@ -391,14 +429,266 @@ class _MonthlyViewState extends State<MonthlyView> {
     );
   }
 
-  // Plain, unbounded column — no nested scrollable here. A ListView with a fixed max
-  // height inside the page's outer SingleChildScrollView fights it for drag gestures
-  // (scrolling the inner list could instead scroll the whole page, moving cards above
-  // it). Letting every card be part of the single outer scroll avoids that entirely.
-  Widget _scrollList({required List<Widget> children}) {
+  Widget _ongoingHeaderCell(String label, {TextAlign align = TextAlign.left}) {
     return Padding(
-      padding: const EdgeInsets.only(top: 8, bottom: 8),
-      child: Column(children: children),
+      padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        alignment: align == TextAlign.right
+            ? Alignment.centerRight
+            : Alignment.centerLeft,
+        child: Text(
+          label.toUpperCase(),
+          maxLines: 1,
+          style: GoogleFonts.plusJakartaSans(
+            fontSize: 11,
+            fontWeight: FontWeight.bold,
+            color: accentPurple,
+            letterSpacing: 1.0,
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _ongoingValueCell(String value, Color color, double fontSize) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 6),
+      child: Align(
+        alignment: Alignment.centerRight,
+        child: Text(
+          value,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: GoogleFonts.plusJakartaSans(
+            fontSize: fontSize,
+            fontWeight: FontWeight.w700,
+            color: color,
+          ),
+        ),
+      ),
+    );
+  }
+
+  // No rank badge here (unlike the settled-game cards) — a 00/01/02 index didn't
+  // carry information the row itself doesn't already, and dropping it hands that
+  // width straight to the name column instead.
+  Widget _ongoingPlayerCell(String title, String? code, int gameId,
+      double nameFontSize, double subtitleFontSize) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          // Every row shares one pre-measured font size (see _fitFontSize in
+          // _ongoingTable) instead of each row fitting itself independently —
+          // otherwise a short name like "JI KOO" renders visibly larger than
+          // "CHOI DONG WOO" just because it had more room to spare.
+          Text(
+            title,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: GoogleFonts.plusJakartaSans(
+              fontSize: nameFontSize,
+              fontWeight: FontWeight.w600,
+              color: Colors.white,
+              letterSpacing: -0.2,
+            ),
+          ),
+          const SizedBox(height: 4),
+          // Plain inline text, not a pill/badge — a chip's own padding and
+          // border-radius was eating into the width the name needed and made
+          // the row read as busy. Code and game # share one small muted line,
+          // pre-measured the same way the name is so it never gets clipped
+          // mid-digit on a narrow phone (e.g. "GAME #7..." losing its own id).
+          Text(
+            code != null ? '$code  ·  GAME #$gameId' : 'GAME #$gameId',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: GoogleFonts.plusJakartaSans(
+              fontSize: subtitleFontSize,
+              fontWeight: FontWeight.w500,
+              color: accentPurple.withValues(alpha: 0.8),
+              letterSpacing: 0.2,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// Ongoing games as a real table: column labels appear once in the header row
+  /// instead of being repeated inside every card (as the old per-game card layout
+  /// did). `FlexColumnWidth` scales the columns to the available width so the same
+  /// layout fits both a phone and a desktop pane without a breakpoint switch.
+  // Amount columns need real width too — "₱654.7K" (8 chars) isn't much shorter
+  // than a typical name, and there are 4 of them sharing the row against 1 name
+  // column, so they get a share closer to (not dwarfed by) the account column.
+  static const _ongoingColumnFlexes = [2.3, 1.1, 1.1, 1.25, 1.25];
+  static const _ongoingCellPadding = 16.0; // 8px left + 8px right
+  static const _ongoingValueCellPadding = 12.0; // 6px left + 6px right
+
+  /// The largest font size (down to [minFontSize]) at which every string in [texts]
+  /// still fits [maxWidth] on one line — so every row in a column can share one
+  /// font size instead of each shrinking to fit itself independently, which is what
+  /// made e.g. "JI KOO" render bigger than "CHOI DONG WOO" in the same column.
+  double _fitFontSize({
+    required List<String> texts,
+    required TextStyle style,
+    required double maxWidth,
+    double baseFontSize = 14,
+    double minFontSize = 11,
+  }) {
+    if (texts.isEmpty || maxWidth <= 0) return baseFontSize;
+    // A margin below the true column width — Google Fonts loads asynchronously,
+    // so the very first measurement can land before the real face is ready and
+    // use fallback-font metrics; this slack keeps the later, real-font repaint
+    // from overflowing by the couple of pixels that were clipping trailing
+    // characters (a missing "K", a name cut mid-word).
+    final safeWidth = maxWidth * 0.92;
+    var widest = 0.0;
+    for (final text in texts) {
+      final painter = TextPainter(
+        text:
+            TextSpan(text: text, style: style.copyWith(fontSize: baseFontSize)),
+        maxLines: 1,
+        textDirection: ui.TextDirection.ltr,
+      )..layout();
+      if (painter.width > widest) widest = painter.width;
+    }
+    if (widest <= safeWidth) return baseFontSize;
+    return (baseFontSize * safeWidth / widest).clamp(minFontSize, baseFontSize);
+  }
+
+  // Same breakpoint ranking_view.dart uses for its rank cards (_buildRankCard):
+  // a real MediaQuery width check, not the table's own local constraints.
+  /// One real data table, one row per game, at every screen size — a single header
+  /// row (ACCOUNT / BUY-IN / CASH-OUT / COMMISSION / WIN-LOSS) with each column
+  /// sharing a pre-measured font size (see _fitFontSize) that shrinks just enough
+  /// to keep every value fully visible on one line, never truncated, with no
+  /// side-scroll — `FlexColumnWidth` always sums to whatever width is available.
+  Widget _ongoingTable(List<OngoingGameRow> rows) {
+    final l10n = AppLocalizations.of(context);
+    return Container(
+      decoration: BoxDecoration(
+        color: const Color(0xFF12121F).withValues(alpha: 0.72),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.07)),
+      ),
+      clipBehavior: Clip.antiAlias,
+      margin: const EdgeInsets.fromLTRB(10, 0, 10, 8),
+      child: LayoutBuilder(
+        builder: (context, constraints) =>
+            _ongoingWideTable(rows, l10n, constraints.maxWidth),
+      ),
+    );
+  }
+
+  Widget _ongoingWideTable(
+      List<OngoingGameRow> rows, AppLocalizations l10n, double maxWidth) {
+    final names = [for (final r in rows) _splitAccount(r.account).$1];
+    final flexSum = _ongoingColumnFlexes.reduce((a, b) => a + b);
+    final colWidth = [
+      for (final f in _ongoingColumnFlexes) maxWidth * f / flexSum,
+    ];
+    final nameFontSize = _fitFontSize(
+      texts: names,
+      style: GoogleFonts.plusJakartaSans(
+          fontWeight: FontWeight.w600, letterSpacing: -0.2),
+      maxWidth: colWidth[0] - _ongoingCellPadding,
+    );
+    final subtitles = [
+      for (final r in rows)
+        switch (_splitAccount(r.account).$2) {
+          final code? => '$code  ·  GAME #${r.gameId}',
+          null => 'GAME #${r.gameId}',
+        },
+    ];
+    final subtitleFontSize = _fitFontSize(
+      texts: subtitles,
+      style: GoogleFonts.plusJakartaSans(
+          fontWeight: FontWeight.w500, letterSpacing: 0.2),
+      maxWidth: colWidth[0] - _ongoingCellPadding,
+      baseFontSize: 11,
+      minFontSize: 8.5,
+    );
+    final valueStyle = GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w700);
+    // Amounts get a lower floor than the name (9.5 vs 11) — the number itself is
+    // the point of this table, so it should keep shrinking to stay whole rather
+    // than ellipsis away digits at the same floor a label can more safely hit.
+    final buyInFontSize = _fitFontSize(
+      texts: [for (final r in rows) _peso(r.buyIn)],
+      style: valueStyle,
+      maxWidth: colWidth[1] - _ongoingValueCellPadding,
+      minFontSize: 9.5,
+    );
+    final cashOutFontSize = _fitFontSize(
+      texts: [for (final r in rows) _peso(r.cashOut)],
+      style: valueStyle,
+      maxWidth: colWidth[2] - _ongoingValueCellPadding,
+      minFontSize: 9.5,
+    );
+    final commissionFontSize = _fitFontSize(
+      texts: [for (final r in rows) _peso(r.commission)],
+      style: valueStyle,
+      maxWidth: colWidth[3] - _ongoingValueCellPadding,
+      minFontSize: 9.5,
+    );
+    final winLossFontSize = _fitFontSize(
+      texts: [for (final r in rows) _peso(r.winLoss)],
+      style: valueStyle,
+      maxWidth: colWidth[4] - _ongoingValueCellPadding,
+      minFontSize: 9.5,
+    );
+
+    return Table(
+      columnWidths: {
+        for (var i = 0; i < _ongoingColumnFlexes.length; i++)
+          i: FlexColumnWidth(_ongoingColumnFlexes[i]),
+      },
+      border: TableBorder(
+        horizontalInside:
+            BorderSide(color: Colors.white.withValues(alpha: 0.06)),
+      ),
+      children: [
+        TableRow(
+          decoration:
+              BoxDecoration(color: Colors.white.withValues(alpha: 0.03)),
+          children: [
+            _ongoingHeaderCell(l10n.account),
+            _ongoingHeaderCell(l10n.buyIn, align: TextAlign.right),
+            _ongoingHeaderCell(l10n.cashOut, align: TextAlign.right),
+            _ongoingHeaderCell(l10n.commissionLabel, align: TextAlign.right),
+            _ongoingHeaderCell(l10n.winLossLabel, align: TextAlign.right),
+          ],
+        ),
+        for (var i = 0; i < rows.length; i++)
+          TableRow(
+            children: [
+              _ongoingPlayerCell(
+                names[i],
+                _splitAccount(rows[i].account).$2,
+                rows[i].gameId,
+                nameFontSize,
+                subtitleFontSize,
+              ),
+              _ongoingValueCell(_peso(rows[i].buyIn),
+                  Colors.white.withValues(alpha: 0.92), buyInFontSize),
+              _ongoingValueCell(_peso(rows[i].cashOut),
+                  Colors.white.withValues(alpha: 0.92), cashOutFontSize),
+              _ongoingValueCell(_peso(rows[i].commission),
+                  Colors.white.withValues(alpha: 0.92), commissionFontSize),
+              _ongoingValueCell(
+                _peso(rows[i].winLoss),
+                rows[i].winLoss == 0
+                    ? Colors.white.withValues(alpha: 0.92)
+                    : (rows[i].winLoss < 0 ? roseAccent : emeraldAccent),
+                winLossFontSize,
+              ),
+            ],
+          ),
+      ],
     );
   }
 
@@ -410,62 +700,62 @@ class _MonthlyViewState extends State<MonthlyView> {
     // this card is pinned at the top of the scroll view, so rows scrolling underneath
     // it must be fully hidden rather than showing through a tinted-but-see-through card.
     return Container(
-        decoration: BoxDecoration(
-          color: appBarBackground,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: borderColor),
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: Text(
-                  l10n.settledGameLabel.toUpperCase(),
-                  style: GoogleFonts.plusJakartaSans(
-                    fontSize: 11,
-                    fontWeight: FontWeight.bold,
-                    letterSpacing: 1.2,
-                    color: emeraldAccent,
-                  ),
+      decoration: BoxDecoration(
+        color: appBarBackground,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: borderColor),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: Text(
+                l10n.settledGameLabel.toUpperCase(),
+                style: GoogleFonts.plusJakartaSans(
+                  fontSize: 11,
+                  fontWeight: FontWeight.bold,
+                  letterSpacing: 1.2,
+                  color: emeraldAccent,
                 ),
               ),
             ),
-            _segmentTrack(children: [
-              _segment(
-                l10n.todayLabel,
-                selected: _todaySelected,
-                isFirst: true,
-                // Switching Today/Yesterday keeps the expanded/collapsed state as-is —
-                // only tapping the summary card itself should open or close the detail
-                // rows, so a user mid-detail-view on Today stays in detail view on Yesterday.
-                onTap: () => setState(() => _todaySelected = true),
-              ),
-              _segment(
-                l10n.yesterdayLabel,
-                selected: !_todaySelected,
-                isLast: true,
-                onTap: () => setState(() => _todaySelected = false),
-              ),
-            ]),
-            if (_loading)
-              const Padding(
-                padding: EdgeInsets.symmetric(vertical: 24),
-                child: Center(child: CircularProgressIndicator()),
-              )
-            else
-              _gameCard(
-                rank: _rankOf(settled.gameCount),
-                title: '${settled.gameCount} ${l10n.settledGameLabel}',
-                row: null,
-                totals: settled,
-                expanded: settled.games.isEmpty ? null : _settledExpanded,
-                onTap: settled.games.isEmpty ? null : _toggleSettledExpanded,
-              ),
-          ],
-        ),
+          ),
+          _segmentTrack(children: [
+            _segment(
+              l10n.todayLabel,
+              selected: _todaySelected,
+              isFirst: true,
+              // Switching Today/Yesterday keeps the expanded/collapsed state as-is —
+              // only tapping the summary card itself should open or close the detail
+              // rows, so a user mid-detail-view on Today stays in detail view on Yesterday.
+              onTap: () => setState(() => _todaySelected = true),
+            ),
+            _segment(
+              l10n.yesterdayLabel,
+              selected: !_todaySelected,
+              isLast: true,
+              onTap: () => setState(() => _todaySelected = false),
+            ),
+          ]),
+          if (_loading)
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 24),
+              child: Center(child: CircularProgressIndicator()),
+            )
+          else
+            _gameCard(
+              rank: _rankOf(settled.gameCount),
+              title: '${settled.gameCount} ${l10n.settledGameLabel}',
+              row: null,
+              totals: settled,
+              expanded: settled.games.isEmpty ? null : _settledExpanded,
+              onTap: settled.games.isEmpty ? null : _toggleSettledExpanded,
+            ),
+        ],
+      ),
     );
   }
 
@@ -498,7 +788,8 @@ class _MonthlyViewState extends State<MonthlyView> {
                       child: Column(
                         children: [
                           _segmentTrack(children: [
-                            _segment(l10n.ongoingGames, selected: true, isFirst: true, isLast: true),
+                            _segment(l10n.ongoingGames,
+                                selected: true, isFirst: true, isLast: true),
                           ]),
                           if (_loading)
                             const Padding(
@@ -514,16 +805,9 @@ class _MonthlyViewState extends State<MonthlyView> {
                               ),
                             )
                           else
-                            _scrollList(
-                              children: [
-                                for (var i = 0; i < ongoing.length; i++)
-                                  _gameCard(
-                                    rank: _rankOf(i),
-                                    title: _splitAccount(ongoing[i].account).$1,
-                                    code: _splitAccount(ongoing[i].account).$2,
-                                    row: ongoing[i],
-                                  ),
-                              ],
+                            Padding(
+                              padding: const EdgeInsets.only(top: 8, bottom: 8),
+                              child: _ongoingTable(ongoing),
                             ),
                         ],
                       ),
@@ -542,17 +826,12 @@ class _MonthlyViewState extends State<MonthlyView> {
             SliverToBoxAdapter(
               child: ConstrainedBox(
                 constraints: BoxConstraints(minWidth: constraints.maxWidth),
-                child: (!_loading && _settledExpanded && settled.games.isNotEmpty)
-                    ? _scrollList(
-                        children: [
-                          for (var i = 0; i < settled.games.length; i++)
-                            _gameCard(
-                              rank: _rankOf(i + 1),
-                              title: _splitAccount(settled.games[i].account).$1,
-                              code: _splitAccount(settled.games[i].account).$2,
-                              row: settled.games[i],
-                            ),
-                        ],
+                child: (!_loading &&
+                        _settledExpanded &&
+                        settled.games.isNotEmpty)
+                    ? Padding(
+                        padding: const EdgeInsets.only(top: 8, bottom: 8),
+                        child: _ongoingTable(settled.games),
                       )
                     : const SizedBox.shrink(),
               ),

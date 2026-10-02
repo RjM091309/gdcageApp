@@ -812,11 +812,23 @@ abstract class AppLocalizations {
   /// **'Total Commission'**
   String get totalCommissionLabel;
 
+  /// No description provided for @totalCommissionSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'All Earnings Combined'**
+  String get totalCommissionSubtitle;
+
   /// No description provided for @gameCommissionLabel.
   ///
   /// In en, this message translates to:
   /// **'Game Commission'**
   String get gameCommissionLabel;
+
+  /// No description provided for @gameCommissionSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'From Game Activities'**
+  String get gameCommissionSubtitle;
 
   /// No description provided for @additionalCommissionLabel.
   ///
@@ -824,11 +836,23 @@ abstract class AppLocalizations {
   /// **'Additional Commission'**
   String get additionalCommissionLabel;
 
+  /// No description provided for @additionalCommissionSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Extra Incentives'**
+  String get additionalCommissionSubtitle;
+
   /// No description provided for @expensesLabel.
   ///
   /// In en, this message translates to:
   /// **'Expenses'**
   String get expensesLabel;
+
+  /// No description provided for @expensesSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Operational Expenses'**
+  String get expensesSubtitle;
 
   /// No description provided for @cageRollingLabel.
   ///
@@ -836,11 +860,23 @@ abstract class AppLocalizations {
   /// **'Cage Rolling'**
   String get cageRollingLabel;
 
+  /// No description provided for @cageRollingSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cage Transactions'**
+  String get cageRollingSubtitle;
+
   /// No description provided for @casinoRollingLabel.
   ///
   /// In en, this message translates to:
   /// **'Casino Rolling'**
   String get casinoRollingLabel;
+
+  /// No description provided for @casinoRollingSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Casino Transactions'**
+  String get casinoRollingSubtitle;
 
   /// No description provided for @shareLabel.
   ///
@@ -895,6 +931,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Main'**
   String get mainLabel;
+
+  /// No description provided for @availableAmountLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'可用金額'**
+  String get availableAmountLabel;
 
   /// No description provided for @companyLabel.
   ///

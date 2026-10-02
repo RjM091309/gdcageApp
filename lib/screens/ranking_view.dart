@@ -386,8 +386,11 @@ class _RankingViewState extends State<RankingView> {
     final isNegative = net < 0;
     final winLossText = isZero ? '0' : (isNegative ? '-₱${_fmt.format(net.abs())}' : '₱${_fmt.format(net)}');
     final winLossColor = isZero ? Colors.white : (isNegative ? roseAccent : emeraldAccent);
-    final isMobile = MediaQuery.sizeOf(context).width < 600;
-    
+    final screenWidth = MediaQuery.sizeOf(context).width;
+    final isMobile = screenWidth < 600;
+    // Fixed per-screen (not per-card) so every row's account name renders at the same size.
+    final nameFontSize = isMobile ? 16.0 : 18.0;
+
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: Container(
@@ -405,6 +408,7 @@ class _RankingViewState extends State<RankingView> {
           winLossText: winLossText,
           winLossColor: winLossColor,
           l10n: l10n,
+          nameFontSize: nameFontSize,
         ) : _buildDesktopRankCard(
           item: item,
           displayRank: displayRank,
@@ -413,6 +417,7 @@ class _RankingViewState extends State<RankingView> {
           winLossText: winLossText,
           winLossColor: winLossColor,
           l10n: l10n,
+          nameFontSize: nameFontSize,
         ),
       ),
     );
@@ -426,12 +431,12 @@ class _RankingViewState extends State<RankingView> {
     required String winLossText,
     required Color winLossColor,
     required AppLocalizations l10n,
+    required double nameFontSize,
   }) {
     return LayoutBuilder(
       builder: (context, constraints) {
         final isVerySmall = constraints.maxWidth < 350;
         final iconSize = isVerySmall ? 40.0 : 48.0;
-        final nameSize = isVerySmall ? 14.0 : 16.0;
         final codeSize = isVerySmall ? 10.0 : 11.0;
         final labelSize = isVerySmall ? 8.0 : 9.0;
         final valueSize = isVerySmall ? 12.0 : 14.0;
@@ -472,7 +477,7 @@ class _RankingViewState extends State<RankingView> {
                   child: Text(
                     displayName,
                     style: TextStyle(
-                      fontSize: nameSize,
+                      fontSize: nameFontSize,
                       fontWeight: FontWeight.bold,
                       color: Colors.white,
                     ),
@@ -623,6 +628,7 @@ class _RankingViewState extends State<RankingView> {
     required String winLossText,
     required Color winLossColor,
     required AppLocalizations l10n,
+    required double nameFontSize,
   }) {
     return Row(
       children: [
@@ -655,7 +661,7 @@ class _RankingViewState extends State<RankingView> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(displayName, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.white)),
+              Text(displayName, style: TextStyle(fontSize: nameFontSize, fontWeight: FontWeight.bold, color: Colors.white)),
               if (codeSubtitle != null) ...[
                 const SizedBox(height: 4),
                 Text(codeSubtitle, style: TextStyle(fontSize: 12, color: Colors.grey[500], fontWeight: FontWeight.w500)),

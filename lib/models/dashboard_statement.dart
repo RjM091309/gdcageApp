@@ -24,6 +24,7 @@ class ServiceCategoryBalance {
 /// Response from GET /api/dashboard-statement.
 class DashboardStatement {
   final bool success;
+  final int mainAvailableAmount;
   final int company;
   final int credit;
   final int expenses;
@@ -45,6 +46,7 @@ class DashboardStatement {
 
   const DashboardStatement({
     required this.success,
+    required this.mainAvailableAmount,
     required this.company,
     required this.credit,
     required this.expenses,
@@ -79,6 +81,7 @@ class DashboardStatement {
     final rawCategories = json['service_categories'] as List<dynamic>? ?? [];
     return DashboardStatement(
       success: json['success'] as bool? ?? false,
+      mainAvailableAmount: numFromJson(json, 'main_available_amount'),
       company: numFromJson(json, 'company'),
       credit: numFromJson(json, 'credit'),
       expenses: numFromJson(json, 'expenses'),
@@ -104,6 +107,7 @@ class DashboardStatement {
   const DashboardStatement.empty()
       : this(
           success: false,
+          mainAvailableAmount: 0,
           company: 0,
           credit: 0,
           expenses: 0,
