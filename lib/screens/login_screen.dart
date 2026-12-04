@@ -39,7 +39,9 @@ class _LoginScreenState extends State<LoginScreen> {
     final fingerprintOn = await AuthService.instance.getFingerprintEnabled();
     final username = await AuthService.instance.getSavedUsername();
     final password = await AuthService.instance.getSavedPassword();
-    final hasSavedLogin = remember && username.isNotEmpty && password.isNotEmpty;
+    final hasSavedLogin = remember && username.isNotEmpty;
+    // A password is kept (secure storage) only for fingerprint login; it is never put in the field.
+    final hasSavedPassword = password.isNotEmpty;
     // Use both checks: some devices report empty getAvailableBiometrics() even when
     // fingerprint is set up for lock screen; isDeviceSupported() helps on those.
     final hasEnrolled = await BiometricService.instance.hasBiometricEnrolled();
@@ -50,10 +52,9 @@ class _LoginScreenState extends State<LoginScreen> {
       _rememberMe = hasSavedLogin;
       _useFingerprint = fingerprintOn && hasBiometric;
       // Show fingerprint button when we have saved login and device supports biometric.
-      _fingerprintEnabled = hasBiometric && hasSavedLogin;
+      _fingerprintEnabled = hasBiometric && hasSavedLogin && hasSavedPassword;
       _biometricAvailable = hasBiometric;
       if (_rememberMe && username.isNotEmpty) _usernameController.text = username;
-      if (_rememberMe && password.isNotEmpty) _passwordController.text = password;
     });
   }
 
@@ -139,7 +140,11 @@ class _LoginScreenState extends State<LoginScreen> {
         return;
       }
       if (_rememberMe) {
-        await AuthService.instance.saveRememberMe(username: username, password: password);
+        await AuthService.instance.saveRememberMe(
+          username: username,
+          password: password,
+          storePassword: _useFingerprint && _biometricAvailable,
+        );
         await AuthService.instance.setFingerprintEnabled(_useFingerprint);
       } else {
         await AuthService.instance.clearRememberMe();

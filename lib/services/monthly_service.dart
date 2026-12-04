@@ -1,8 +1,7 @@
 import 'dart:convert';
 
-import 'package:http/http.dart' as http;
-
 import '../constants/api_config.dart';
+import 'api_client.dart';
 
 /// One month's casino rolling for the chart.
 class MonthlyCasinoRolling {
@@ -71,8 +70,8 @@ class MonthlyService {
     try {
       // Fetch main data and 12-month chart in parallel (2 requests instead of 13)
       final results = await Future.wait([
-        http.get(Uri.parse(monthlyAccumulatedApiUrl(year: y, month: m))),
-        http.get(Uri.parse(monthlyRollingCasinoByYearApiUrl(y))),
+        apiGet(Uri.parse(monthlyAccumulatedApiUrl(year: y, month: m))),
+        apiGet(Uri.parse(monthlyRollingCasinoByYearApiUrl(y))),
       ]);
       final res = results[0];
       final chartRes = results[1];

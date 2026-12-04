@@ -1,5 +1,8 @@
+import 'dart:async';
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -42,12 +45,38 @@ class AuthService {
   static const _keyFingerprintEnabled = 'fingerprint_enabled';
   static const _keyNotificationsEnabled = 'notifications_enabled';
 
+  /// Password for fingerprint login lives only here (Android Keystore-encrypted), never in
+  /// SharedPreferences (plaintext file / browser localStorage). Not used on web.
+  static final FlutterSecureStorage _secure = FlutterSecureStorage();
+
   /// Token in memory only so that when app is killed, session is expired (back to login + fingerprint).
   String? _token;
+
+  final StreamController<void> _sessionExpired = StreamController<void>.broadcast();
+
+  /// Fires when the server rejects the current token (401), so the UI can return to login.
+  Stream<void> get onSessionExpired => _sessionExpired.stream;
 
   /// Returns current token or null. Not persisted — session expires when app process is killed.
   Future<String?> getToken() async {
     return _token;
+  }
+
+  String? get currentToken => _token;
+
+  /// Authorization header for /api calls; empty when not logged in.
+  Map<String, String> authHeaders() {
+    final token = _token;
+    if (token == null || token.isEmpty) return <String, String>{};
+    return {'Authorization': 'Bearer $token'};
+  }
+
+  /// Ends the session after a 401. [usedToken] is the token the failed request sent, so a stale
+  /// response cannot end a newer session.
+  void expireSession(String? usedToken) {
+    if (_token == null || _token != usedToken) return;
+    _token = null;
+    _sessionExpired.add(null);
   }
 
   /// Returns stored user or null.
@@ -117,12 +146,22 @@ class AuthService {
     await prefs.remove(_keyUser);
   }
 
-  /// Save login (remember me): username and password. Call after successful login when user checked Remember me.
-  Future<void> saveRememberMe({required String username, required String password}) async {
+  /// Save login (remember me). The username goes to SharedPreferences. The password is kept only
+  /// when [storePassword] is true (fingerprint login on), only off web, and only in secure storage.
+  Future<void> saveRememberMe({
+    required String username,
+    required String password,
+    bool storePassword = false,
+  }) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool(_keyRememberMe, true);
     await prefs.setString(_keySavedUsername, username);
-    await prefs.setString(_keySavedPassword, password);
+    await prefs.remove(_keySavedPassword);
+    if (storePassword && !kIsWeb) {
+      await _writeSecurePassword(password);
+    } else {
+      await _deleteSecurePassword();
+    }
   }
 
   /// Clear saved login. Call when user unchecks Remember me or logs in with Remember me off.
@@ -131,6 +170,7 @@ class AuthService {
     await prefs.setBool(_keyRememberMe, false);
     await prefs.remove(_keySavedUsername);
     await prefs.remove(_keySavedPassword);
+    await _deleteSecurePassword();
     await clearFingerprintEnabled();
   }
 
@@ -146,11 +186,49 @@ class AuthService {
     return prefs.getString(_keySavedUsername) ?? '';
   }
 
-  /// Saved password when Remember me was on. Empty if none.
+  /// Password saved for fingerprint login (secure storage, never on web). Empty if none.
+  /// Read it only to log in after a successful biometric check; never to prefill a field.
   Future<String> getSavedPassword() async {
-    final prefs = await SharedPreferences.getInstance();
-    return prefs.getString(_keySavedPassword) ?? '';
+    await _migrateLegacyPassword();
+    if (kIsWeb) return '';
+    try {
+      return await _secure.read(key: _keySavedPassword) ?? '';
+    } catch (_) {
+      // Unreadable (e.g. Keystore key lost after a restore): drop it, the user types the password.
+      await _deleteSecurePassword();
+      return '';
+    }
   }
+
+  Future<void> _writeSecurePassword(String password) async {
+    try {
+      await _secure.write(key: _keySavedPassword, value: password);
+    } catch (_) {}
+  }
+
+  Future<void> _deleteSecurePassword() async {
+    if (kIsWeb) return;
+    try {
+      await _secure.delete(key: _keySavedPassword);
+    } catch (_) {}
+  }
+
+  Future<void>? _migration;
+
+  /// Older versions kept the password in plaintext SharedPreferences (localStorage on web).
+  /// Move it to secure storage when fingerprint login is on (not web); always delete the plaintext copy.
+  Future<void> _migrateLegacyPassword() => _migration ??= () async {
+        try {
+          final prefs = await SharedPreferences.getInstance();
+          final legacy = prefs.getString(_keySavedPassword);
+          if (legacy == null) return;
+          final fingerprintOn = prefs.getBool(_keyFingerprintEnabled) ?? false;
+          if (legacy.isNotEmpty && fingerprintOn && !kIsWeb) {
+            await _writeSecurePassword(legacy);
+          }
+          await prefs.remove(_keySavedPassword);
+        } catch (_) {}
+      }();
 
   /// Whether fingerprint login was enabled by the user.
   Future<bool> getFingerprintEnabled() async {

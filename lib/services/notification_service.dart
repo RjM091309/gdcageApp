@@ -72,7 +72,7 @@ class NotificationService {
     try {
       final res = await http.post(
         Uri.parse(notificationsApiUrl),
-        headers: {'Content-Type': 'application/json'},
+        headers: {...await _authHeaders(), 'Content-Type': 'application/json'},
         body: jsonEncode({'title': title, 'message': message, 'type': type}),
       );
       final ok = res.statusCode >= 200 && res.statusCode < 300;

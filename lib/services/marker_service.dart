@@ -1,8 +1,8 @@
 import 'dart:convert';
 
-import 'package:http/http.dart' as http;
 
 import '../constants/api_config.dart';
+import 'api_client.dart';
 import '../models/types.dart';
 
 class MarkerService {
@@ -12,7 +12,7 @@ class MarkerService {
   /// Fetches marker/credit list (guests/agents with non-zero balance).
   Future<List<MarkerEntry>> fetch() async {
     try {
-      final res = await http.get(Uri.parse(markerApiUrl));
+      final res = await apiGet(Uri.parse(markerApiUrl));
       if (res.statusCode != 200) return [];
       final json = _parseJson(res.body);
       if (json == null || json['success'] != true) return [];

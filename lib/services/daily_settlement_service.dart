@@ -1,8 +1,8 @@
 import 'dart:convert';
 
-import 'package:http/http.dart' as http;
 
 import '../constants/api_config.dart';
+import 'api_client.dart';
 import '../models/types.dart';
 
 /// Result of daily settlement chart + summary for the Flutter UI.
@@ -85,7 +85,7 @@ class DailySettlementService {
     final startStr = _toYYYYMMDD(startDate);
     final endStr = _toYYYYMMDD(endDate);
     try {
-      final res = await http.get(
+      final res = await apiGet(
         Uri.parse(dailySettlementApiUrl(startDate: startStr, endDate: endStr)),
       );
       if (res.statusCode != 200) return DailySettlementResult.empty();

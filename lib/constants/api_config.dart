@@ -1,6 +1,9 @@
 
 
-const String apiBaseUrl = 'https://gdcage.3core21.com';
+// Backend address. The web build on the team server (gdapp.3core21.com) is built with
+// --dart-define=API_BASE_URL=https://gdapp.3core21.com: that server passes /api and /socket.io on to
+// gdcage.3core21.com, because the backend's CORS list does not allow a domain origin. Phones keep the default.
+const String apiBaseUrl = String.fromEnvironment('API_BASE_URL', defaultValue: 'https://gdcage.3core21.com');
 
 String get loginApiUrl => '$apiBaseUrl/api/auth/login';
 

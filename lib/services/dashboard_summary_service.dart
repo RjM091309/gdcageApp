@@ -1,8 +1,8 @@
 import 'dart:convert';
 
-import 'package:http/http.dart' as http;
 
 import '../constants/api_config.dart';
+import 'api_client.dart';
 import '../models/dashboard_summary.dart';
 
 class DashboardSummaryService {
@@ -11,7 +11,7 @@ class DashboardSummaryService {
 
   Future<DashboardSummary> fetchSummary() async {
     try {
-      final res = await http.get(Uri.parse(dashboardSummaryApiUrl));
+      final res = await apiGet(Uri.parse(dashboardSummaryApiUrl));
       if (res.statusCode != 200) return const DashboardSummary.empty();
       final json = _parseJson(res.body);
       if (json == null) return const DashboardSummary.empty();

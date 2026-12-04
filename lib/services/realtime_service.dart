@@ -1,10 +1,10 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:http/http.dart' as http;
 import 'package:socket_io_client/socket_io_client.dart' as io;
 
 import '../constants/api_config.dart';
+import 'api_client.dart';
 import '../models/realtime_data.dart';
 
 class RealtimeService {
@@ -18,7 +18,7 @@ class RealtimeService {
 
   Future<RealtimeData> fetchRealtime() async {
     try {
-      final res = await http.get(Uri.parse(realtimeApiUrl));
+      final res = await apiGet(Uri.parse(realtimeApiUrl));
       if (res.statusCode != 200) return const RealtimeData.empty();
       final json = _parseJson(res.body);
       if (json == null) return const RealtimeData.empty();

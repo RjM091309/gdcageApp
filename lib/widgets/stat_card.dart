@@ -6,23 +6,17 @@ enum StatCardColor { primary, purple, emerald, rose, amber, teal, brown }
 class StatCard extends StatelessWidget {
   final String label;
   final String value;
-<<<<<<< HEAD
-=======
   /// If set, this widget is shown instead of [value] text (e.g. for animated counter).
->>>>>>> 68dc1d337e2f1670a23c2946b07f1bd5e624dc25
   final Widget? valueWidget;
   final String? subValue;
   final IconData icon;
   final StatCardColor color;
   final String? trendValue;
   final bool? trendIsUp;
-<<<<<<< HEAD
-=======
 
   /// When true, enlarges icon/text and centers content in the card instead of anchoring
   /// top-left. Use for cards much taller than their content (e.g. a 3-column grid with a
   /// tall aspect ratio).
->>>>>>> 68dc1d337e2f1670a23c2946b07f1bd5e624dc25
   final bool centered;
 
   /// Icon + label/value in one row, label and value spread across the full width.
@@ -64,77 +58,6 @@ class StatCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-<<<<<<< HEAD
-        final wide = constraints.maxWidth >= 180;
-        final padding = wide ? 14.0 : 10.0;
-        final iconBox = wide ? 40.0 : 32.0;
-        final iconSize = wide ? 20.0 : 16.0;
-        final labelFont = wide ? 11.0 : 10.0;
-        final valueFont = wide ? 16.0 : 13.0;
-
-        return Container(
-          padding: EdgeInsets.symmetric(horizontal: padding, vertical: padding),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: _colorValue.withValues(alpha: 0.3)),
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [
-                _colorValue.withValues(alpha: 0.2),
-                _colorValue.withValues(alpha: 0.05),
-              ],
-            ),
-          ),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              Container(
-                width: iconBox,
-                height: iconBox,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Icon(icon, size: iconSize, color: _colorValue),
-              ),
-              SizedBox(height: wide ? 10 : 8),
-              SizedBox(
-                height: labelFont * 2.3,
-                width: double.infinity,
-                child: Text(
-                  label.toUpperCase(),
-                  textAlign: TextAlign.center,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: labelFont,
-                    fontWeight: FontWeight.w700,
-                    height: 1.15,
-                    letterSpacing: 0.3,
-                    color: Colors.white.withValues(alpha: 0.85),
-                  ),
-                ),
-              ),
-              SizedBox(height: wide ? 8 : 6),
-              SizedBox(
-                height: valueFont * 1.25,
-                width: double.infinity,
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: Alignment.center,
-                  child: DefaultTextStyle(
-                    style: TextStyle(
-                      fontSize: valueFont,
-                      fontWeight: FontWeight.w800,
-                      height: 1.1,
-                      color: Colors.white,
-                    ),
-                    child: valueWidget ??
-                        Text(value, maxLines: 1, textAlign: TextAlign.center),
-=======
         final short = constraints.maxHeight > 0 && constraints.maxHeight < 130;
         final isCompact = constraints.maxHeight < 90 || constraints.maxWidth < 140;
         final padding = isCompact || short ? 8.0 : 16.0;
@@ -312,7 +235,6 @@ class StatCard extends StatelessWidget {
                     fontWeight: FontWeight.bold,
                     color: Colors.white,
                     height: 1.1,
->>>>>>> 68dc1d337e2f1670a23c2946b07f1bd5e624dc25
                   ),
                   child: valueWidget ??
                       Text(
@@ -326,13 +248,8 @@ class StatCard extends StatelessWidget {
                   padding: const EdgeInsets.only(top: 4),
                   child: Text(
                     subValue!,
-<<<<<<< HEAD
-                    textAlign: TextAlign.center,
-                    style: TextStyle(fontSize: 9, color: Colors.grey[500]),
-=======
                     textAlign: centered ? TextAlign.center : TextAlign.start,
                     style: TextStyle(fontSize: 11, color: Colors.grey[500]),
->>>>>>> 68dc1d337e2f1670a23c2946b07f1bd5e624dc25
                     overflow: TextOverflow.ellipsis,
                     maxLines: 1,
                   ),

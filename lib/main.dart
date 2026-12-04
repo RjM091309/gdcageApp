@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
@@ -193,10 +195,22 @@ class _AuthGateState extends State<_AuthGate> {
     });
   }
 
+  StreamSubscription<void>? _sessionExpiredSub;
+
   @override
   void initState() {
     super.initState();
+    // Server rejected the token (401): back to login (fingerprint button still works).
+    _sessionExpiredSub = AuthService.instance.onSessionExpired.listen((_) {
+      if (mounted && _isLoggedIn) setState(() => _isLoggedIn = false);
+    });
     _checkAuth();
+  }
+
+  @override
+  void dispose() {
+    _sessionExpiredSub?.cancel();
+    super.dispose();
   }
 
   void _onLoginSuccess() {

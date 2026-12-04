@@ -1,8 +1,8 @@
 import 'dart:convert';
 
-import 'package:http/http.dart' as http;
 
 import '../constants/api_config.dart';
+import 'api_client.dart';
 import '../models/monthly_statistics.dart';
 
 class MonthlyStatisticsService {
@@ -11,7 +11,7 @@ class MonthlyStatisticsService {
 
   Future<MonthlyStatistics> fetchStatistics({int? year}) async {
     try {
-      final res = await http.get(Uri.parse(monthlyStatisticsApiUrl(year: year)));
+      final res = await apiGet(Uri.parse(monthlyStatisticsApiUrl(year: year)));
       if (res.statusCode != 200) return const MonthlyStatistics.empty();
       final json = _parseJson(res.body);
       if (json == null) return const MonthlyStatistics.empty();

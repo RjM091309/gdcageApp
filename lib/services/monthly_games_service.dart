@@ -1,8 +1,8 @@
 import 'dart:convert';
 
-import 'package:http/http.dart' as http;
 
 import '../constants/api_config.dart';
+import 'api_client.dart';
 import '../models/monthly_games.dart';
 
 class MonthlyGamesService {
@@ -11,7 +11,7 @@ class MonthlyGamesService {
 
   Future<MonthlyGames> fetchMonthlyGames() async {
     try {
-      final res = await http.get(Uri.parse(monthlyGamesApiUrl));
+      final res = await apiGet(Uri.parse(monthlyGamesApiUrl));
       if (res.statusCode != 200) return const MonthlyGames.empty();
       final json = _parseJson(res.body);
       if (json == null) return const MonthlyGames.empty();
